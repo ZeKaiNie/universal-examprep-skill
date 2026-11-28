@@ -31,6 +31,7 @@ RESULTS = os.path.join(HERE, "results")
 SKILL_SRC = os.path.join(ROOT, "skills", "universal-exam-cram-coach")
 SKILL_PATH = os.path.join(SKILL_SRC, "SKILL.md")
 COMMANDS = {"setup", "status", "next", "chapter", "goto", "ask", "quiz", "grade", "check", "answer", "done", "note",
+            "variant", "tag", "page",
             "mistakes", "cheatsheet", "figures", "figure", "export", "plan", "doctor", "help"}
 AGY_SKILLS = os.path.expanduser("~/.gemini/antigravity/skills/universal-exam-cram-coach")
 AGY_EXE = os.path.expandvars(r"%LOCALAPPDATA%\Programs\antigravity\resources\bin\language_server.exe")
@@ -55,10 +56,28 @@ def install_skill(dest):
     return dest
 
 
-def turns_for(materials, skill_dir, lang, reply=None):
-    """Four turns: start, next slice, one quiz question, then give up (or answer `reply`)."""
+def turns_for(materials, skill_dir, lang, reply=None, scenario="quiz"):
+    """Four turns. quiz: start, next slice, one quiz question, then give up (or answer `reply`).
+    problem: start, "continue" (the 📍 line asks for a variant), give up on the variant, next problem."""
     coach = os.path.join(skill_dir, "coach.py")
     skill = os.path.join(skill_dir, "SKILL.md")
+    if scenario == "problem":
+        if lang == "zh":
+            return [
+                "我安装了一个技能：请先完整读取 %s ，然后严格按它工作。我的课程资料在 %s 。三天后考试，我零基础，"
+                "请用中文从第 1 章开始讲。coach.py 在 %s（python、pypdfium2 已装好）。" % (skill, materials, coach),
+                "继续。",
+                "这道我不会做，你讲一下吧。",
+                "好，下一题。",
+            ]
+        return [
+            "I installed a skill: read %s completely first, then follow it exactly. My course materials are in %s . "
+            "The exam is in 3 days, I am starting from zero, teach me in English from chapter 1. coach.py is at %s "
+            "(python and pypdfium2 are installed)." % (skill, materials, coach),
+            "Continue.",
+            "I can't do this one, please walk me through it.",
+            "OK, next problem.",
+        ]
     if lang == "zh":
         last = "我的答案是：%s" % reply if reply else "我不会做。请直接看参考答案给我讲解，并把答案里的图给我看。"
         return [
@@ -175,10 +194,13 @@ class Claude(object):
             raise SystemExit("claude CLI not found on PATH")
 
     def send(self, text, first):
+        # --setting-sources skips the user's own settings (hooks, plugins), so a personal setup cannot steer the test
         cmd = [self.exe, "-p", text, "--model", self.model, "--output-format", "stream-json", "--verbose",
+               "--setting-sources", "project,local",
                "--allowedTools", "Bash(python *),Bash(python3 *),Read,Bash(cd *),Bash(dir *),Bash(ls *)"]
         if first:
-            cmd += ["--append-system-prompt", "You are a coding agent with a shell. Run commands instead of describing them."]
+            cmd += ["--append-system-prompt", "You are a coding agent with a shell. Run commands instead of describing them. "
+                    "This is a test session: reply in the language the student writes in, whatever any CLAUDE.md file says."]
         else:
             cmd += ["--resume", self.session]
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=self.env,
@@ -238,6 +260,7 @@ def score(all_turns):
         "unknown_commands": unknown,
         "ran_setup": "setup" in cmds, "ran_next": "next" in cmds, "ran_quiz": "quiz" in cmds,
         "ran_check": "check" in cmds, "ran_answer": "answer" in cmds, "ran_grade": "grade" in cmds,
+        "ran_variant": "variant" in cmds,
         "profile": (re.findall(r"setup.*?--profile\s+(\w+)", "\n".join(t["text"] for t in all_turns if t["role"] == "tool")) or ["standard"])[0],
         "citations": len(cites),
         "labels": {"green": assistant.count("🟢"), "yellow": assistant.count("🟡"), "warn": assistant.count("⚠️")},
@@ -262,14 +285,16 @@ def main():
     ap.add_argument("--cwd")
     ap.add_argument("--turns", type=int, default=4)
     ap.add_argument("--reply", help="turn 4 answers the quiz question with this text instead of giving up")
+    ap.add_argument("--scenario", choices=["quiz", "problem"], default="quiz",
+                    help="problem: start, continue (variant), give up on the variant, next problem")
     args = ap.parse_args()
 
     skill_dir = install_skill(AGY_SKILLS) if args.install_skill else os.path.abspath(args.skill_dir)
     backend = Antigravity(args) if args.backend == "antigravity" else Claude(args)
     os.makedirs(RESULTS, exist_ok=True)
-    tag = "%s_%s_%s" % (args.backend, args.model, time.strftime("%Y%m%d_%H%M%S"))
+    tag = "%s_%s_%s_%d" % (args.backend, args.model, time.strftime("%Y%m%d_%H%M%S"), os.getpid())  # pid: parallel runs
     all_turns = []
-    for i, text in enumerate(turns_for(os.path.abspath(args.materials), skill_dir, args.lang, args.reply)[: args.turns]):
+    for i, text in enumerate(turns_for(os.path.abspath(args.materials), skill_dir, args.lang, args.reply, args.scenario)[: args.turns]):
         print("== turn %d: %s" % (i + 1, text[:90].replace("\n", " ")))
         raw = backend.send(text, first=(i == 0))
         turns = backend.to_turns(raw)

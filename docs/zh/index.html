@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>期末极速备考教练 Exam Cram Coach — 用你的课件和作业复习的 AI 备考技能（Claude Code / Codex / Cursor）</title>
-<meta name="description" content="免费开源的智能体技能：把课件 PDF/PPTX、笔记、作业和往年卷交给 Claude Code、Codex、Cursor、Windsurf、Antigravity 或 Gemini CLI，它按章节讲解并标出处页码，把讲义里的图裁出来给你看，只用你自己的作业和真题出题，记住错题和进度。期末复习、考前突击、刷题、小抄。离线运行，小模型也能用。">
+<meta name="description" content="免费开源的智能体技能，按考试的给分方式来教你：把课件、作业、往年卷和公式表交给 Claude Code、Codex、Cursor、Windsurf、Antigravity 或 Gemini CLI，它以题目为核心一道一道讲，每道解答从初始公式写起，出改一个条件的变形题，逐行对照评分步骤检查你的答案，句句标出处。期末复习、考前突击、变形题、错题本。离线运行，小模型也能用。">
 <meta name="keywords" content="期末复习, 考前突击, 备考, 刷题, 真题, 错题本, 小抄, 复习计划, 课件讲解, AI 家教, AI 助教, 考研复习, Claude Code 技能, Codex 技能, Cursor 技能, 智能体技能, exam prep, AI tutor">
 <link rel="canonical" href="https://zekainie.github.io/universal-examprep-skill/zh/">
 <link rel="alternate" hreflang="en" href="https://zekainie.github.io/universal-examprep-skill/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://zekainie.github.io/universal-examprep-skill/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="期末极速备考教练：你的课件变成 AI 助教">
-<meta property="og:description" content="按你的资料讲课并标页码、把讲义里的图放到你面前、用你自己的作业和真题考你。适用于 Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI。">
+<meta property="og:description" content="以题目为核心、从初始公式写起、改一个条件出变形题的备考技能。适用于 Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI。">
 <meta property="og:url" content="https://zekainie.github.io/universal-examprep-skill/zh/">
 <meta property="og:image" content="https://raw.githubusercontent.com/ZeKaiNie/universal-examprep-skill/main/assets/social-preview.png">
 <meta property="og:locale" content="zh_CN">
@@ -31,7 +31,7 @@
   "url": "https://zekainie.github.io/universal-examprep-skill/zh/",
   "downloadUrl": "https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest",
   "installUrl": "https://github.com/ZeKaiNie/universal-examprep-skill",
-  "softwareVersion": "5.3.0",
+  "softwareVersion": "6.0.0",
   "license": "https://opensource.org/licenses/MIT",
   "inLanguage": ["zh-CN", "en"],
   "isAccessibleForFree": true,
@@ -48,7 +48,7 @@
     {"@type": "Question", "name": "期末极速备考教练支持哪些 AI 智能体？",
      "acceptedAnswer": {"@type": "Answer", "text": "任何能运行命令、读文件的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。用 npx skills add ZeKaiNie/universal-examprep-skill 一条命令安装。"}},
     {"@type": "Question", "name": "它会编造答案吗？",
-     "acceptedAnswer": {"@type": "Answer", "text": "每句话都有来源标签：来自资料（带文件和页码）、AI 补充、AI 生成答案。测验只用你作业和往年卷里的题；资料没讲到的内容会直接说明。"}},
+     "acceptedAnswer": {"@type": "Answer", "text": "来自你文件的每句话都标出文件和页码；AI 补充的内容单独标出，资料里没有的答案标为 AI 生成。讲的题和测验都来自你自己的作业和往年卷；练习用的变形题标为 AI 改编；资料没讲到的内容会直接说明。"}},
     {"@type": "Question", "name": "能把讲义 PDF 里的图给我看吗？",
      "acceptedAnswer": {"@type": "Answer", "text": "能。准备阶段会从讲义页、题目和解答里裁出图，讲到对应内容时直接放进对话。"}},
     {"@type": "Question", "name": "会上传我的课程资料吗？",
@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:v
   <div>
     <h1>期末极速备考教练</h1>
     <p class="sub">Exam Cram Coach · 免费开源</p>
-    <p class="lead">把课程文件夹交给编程智能体：它按你的课件讲课并标出处页码，把讲义里的图放到你面前，用你自己的作业和往年卷考你，还记得你学到哪。</p>
+    <p class="lead">按考试的给分方式来教你。把课程文件夹交给编程智能体：它用你自己的作业和考题一道一道教，每道解答从公式表写起，出改一个条件的变形题，像阅卷老师一样检查你的答案。</p>
     <pre><code>npx skills add ZeKaiNie/universal-examprep-skill
 pip install pypdfium2</code></pre>
     <div class="buttons">
@@ -119,21 +119,22 @@ pip install pypdfium2</code></pre>
 
 <h2>它能做什么</h2>
 <div class="grid">
-  <div class="card"><h3>一章一章讲</h3><p>自动把整门课切成章节，用大白话讲每一段，每个结论都标出处 <code>文件 p.页码</code>。</p></div>
-  <div class="card"><h3>讲到哪张图就给你看哪张</h3><p>从讲义页、题目和解答里裁出图，讲解时直接放进对话。</p></div>
-  <div class="card"><h3>用你的作业和真题考你</h3><p><code>hw2.pdf</code> 自动配 <code>hw2solutions.pdf</code>，“Problem 1.3.10” 自动配它的解答，只出资料里的真题。</p></div>
-  <div class="card"><h3>编的内容绝不冒充资料</h3><p>🟢 来自资料 · 🟡 AI 补充 · ⚠️ AI 生成答案。资料没讲的，直接说没讲。</p></div>
-  <div class="card"><h3>换个对话也记得</h3><p>进度、错题、笔记和按天排好的复习计划都存在本地文件夹里，新对话从上次停下的地方继续。</p></div>
-  <div class="card"><h3>小巧、离线、安全</h3><p>13 个文件，不需要 API 密钥，不联网。课件只当数据：里面对 AI 下指令的句子会被标出，绝不照做。</p></div>
+  <div class="card"><h3>以题目为核心</h3><p>用课程自己的题一道一道教。讲义的每个知识点放在第一次用到它的那道题里讲，只讲一次；重复出现的题只讲一遍。</p></div>
+  <div class="card"><h3>从初始公式写起</h3><p>每道解答（变形题也一样）都从公式表上的公式或讲义定义写起，标出处 <code>文件 p.页码</code>，再列式，再计算。</p></div>
+  <div class="card"><h3>先看第一眼，再做变形题</h3><p>推导前先说答案大概长什么样，算完对照检查；每道题后出一道只改一个条件、照老师风格写的变形题。</p></div>
+  <div class="card"><h3>像阅卷老师一样判分</h3><p>短答案由脚本直接判；你自己写的答案逐行对照得分步骤检查，并记下每处丢分的原因。</p></div>
+  <div class="card"><h3>讲到哪张图就给你看，句句有出处</h3><p>从 PDF 里裁出的图放在用到它的地方。🟢 来自资料 · 🟡 AI 补充 · ⚠️ AI 生成答案。</p></div>
+  <div class="card"><h3>小巧、离线、安全</h3><p>14 个文件，不需要 API 密钥，不联网。课件只当数据：里面对 AI 下指令的句子会被标出，绝不照做。</p></div>
 </div>
 
 <h2>一次复习长什么样</h2>
 <blockquote>
-  <p><strong>第 1 章：集合论</strong></p>
-  <p>🟢 <strong>并集 A ∪ B</strong>：属于 A 或属于 B（或两者都属于）的所有元素，在文氏图上就是两个圆覆盖的总面积。（ch01.pdf p.4）</p>
-  <p><em>［此处显示从 ch01.pdf 第 4 页裁出的文氏图］</em></p>
-  <p>🟢 <strong>划分</strong>：一组集合既互斥又共同穷举，就是全集的一个划分。（ch01.pdf p.9）</p>
-  <p><code>📍 第 1/9 章《Experiments, Models, an…》段 1/13 · 本章题 0/0 · 已完成 0/9 章 · 错题 0 · 距考试 3 天 → python coach.py next</code></p>
+  <p><strong>Problem q001</strong>（hw1.md p.1）：<em>A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</em></p>
+  <p><strong>关键词</strong>：“inside the sphere”：r &lt; R，假想球面只包住一部分电荷。</p>
+  <p><strong>第一眼</strong>：球从哪个方向看都一样，电场只能沿半径向外；球心 E = 0，越往外包住的电荷越多，E 越大。</p>
+  <p><strong>解题</strong>：1. 起点是 Gauss's law ∮E·dA = Q_enc/ε₀（formula_sheet.md p.1）…… 6. Q_enc = ρ·(4/3)πr³，用的是高斯球（r）的体积，不是带电球（R）的体积……<strong>E = ρr/(3ε₀)</strong>（hw1_solutions.md p.1）。对照第一眼：r = 0 时 E = 0 ✓。</p>
+  <p><strong>变形题</strong> ⚠️ AI 改编：同一个球，求球<strong>外</strong>（r &gt; R）的场。只有一步不同，是哪一步？</p>
+  <p><code>📍 第 1/1 章《静电学》第 1/3 步 · 距考试 3 天 → python coach.py answer q001v1 right|wrong</code></p>
 </blockquote>
 <div class="shots">
   <figure><img src="../img/mit_lecture_figure.png" alt="从讲义页裁出的表格" loading="lazy" width="973" height="418"><figcaption>从讲义页裁出的图（MIT 6.006，CC BY-NC-SA）</figcaption></figure>
@@ -161,7 +162,7 @@ pip install pypdfium2</code></pre>
 <h2>常见问题</h2>
 <div class="faq">
   <h3>支持哪些智能体？</h3><p>任何能运行命令的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。</p>
-  <h3>会编造答案吗？</h3><p>每句话都有来源标签，测验只用你文件里的题；资料没讲到的内容会直接说明。</p>
+  <h3>会编造答案吗？</h3><p>每句话都有出处，讲的题和测验都来自你的文件，变形题标 ⚠️ AI 改编；资料没讲到的内容会直接说明。</p>
   <h3>能把 PDF 里的图给我看吗？</h3><p>能：准备阶段会从讲义页、题目和解答里裁出图。</p>
   <h3>会上传我的资料吗？</h3><p>不会。它离线运行，只往本地的 <code>exam-cram</code> 文件夹写文件。</p>
   <h3>小模型能用吗？</h3><p>能，用 Gemini flash-lite、Gemini flash 和 Claude Haiku 实测过。</p>

@@ -56,13 +56,22 @@ class CliTest(unittest.TestCase):
         rc, out = self.run_cli("status")
         self.assertIn("进度: [░░░░░░░░░░] 0/3", out)
 
+        # chapter 1 has only past-exam problems, so they are its teaching units, each with its lecture text
         rc, out = self.run_cli("next")
-        self.assertIn("第 1 章：线性表 (段 1/1)", out)
+        self.assertIn("第 1 章：线性表 · 第 1/3 步 · 题 q006", out)
         self.assertIn("[第1章_线性表.md p.1]", out)
-        self.assertIn("本章相关题目 (2)", out)
+        self.assertIn("1.2 顺序表", out)          # the insertion problem carries the sequential-list section
+        self.assertNotIn("1.3 单链表", out)
+        self.assertIn("python coach.py variant q006", out.splitlines()[-1])
         self.assertEqual(self.state()["chapters"][0]["part"], 1)
+        rc, out = self.run_cli("next")
+        self.assertIn("题 q007", out)
+        self.assertIn("1.3 单链表", out)          # ... and the linked-list problem the linked-list section
+        rc, out = self.run_cli("next")
+        self.assertIn("没有题目用到的讲义", out)   # the chapter's opening lines: no problem needs them
+        self.assertIn("本章相关题目 (2)", out)
 
-        rc, out = self.run_cli("next")  # chapter text exhausted → examples + hints, no advance
+        rc, out = self.run_cli("next")  # chapter exhausted → examples + hints, no advance
         self.assertIn("本章正文已讲完", out)
 
         rc, out = self.run_cli("quiz", "-n", "1")
@@ -118,12 +127,14 @@ class CliTest(unittest.TestCase):
         self.assertEqual(cm.exception.code, 2)
         self.assertIn("setup", err.getvalue())
 
-    def test_slice_option_creates_more_parts(self):
+    def test_workspace_without_units_reads_slices(self):
+        # a workspace built before problem-first units still works: chapters are read slice by slice
         self.run_cli("setup", self.mat, "--slice", "600")
-        self.assertGreater(self.state()["chapters"][0]["parts"], 1)
+        os.remove(os.path.join(self.ws, "units.json"))
         rc, out = self.run_cli("next")
-        self.assertIn("(段 1/", out)
+        self.assertIn("(步 1/", out)
         self.assertIn("继续讲：python coach.py next", out)
+        self.assertGreater(self.state()["chapters"][0]["parts"], 1)
 
 
 if __name__ == "__main__":
