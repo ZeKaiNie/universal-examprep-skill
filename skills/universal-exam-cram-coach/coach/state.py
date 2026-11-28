@@ -52,6 +52,8 @@ def new_state(course, language, exam_date, materials, chapters, slice_chars, pro
         "history": [],   # {"qid","result","ts","chapter"}
         "mistakes": [],  # {"qid","chapter","note","status": open|fixed,"count"}
         "notes": [],     # {"chapter","type": summary|confusion|note,"text","ts"}
+        "variants": [],  # {"id": q003v1,"parent","chapter","text","ts"}: practice variants written by the tutor
+        "patterns": [],  # {"qid","chapter","text","ts"}: why an answer lost points
     }
 
 
@@ -75,6 +77,8 @@ def load(ws):
             state["exam_date"] = exam_date_in(days, start)
     state.setdefault("exam_date", None)
     state.setdefault("profile", "standard")
+    state.setdefault("variants", [])
+    state.setdefault("patterns", [])
     return state
 
 
@@ -117,6 +121,22 @@ def record_result(state, qid, chapter_n, result, note=""):
             state["mistakes"].append({"qid": qid, "chapter": chapter_n, "note": note, "status": "open", "count": 1})
     elif result == "right" and existing and existing["status"] == "open":
         existing["status"] = "fixed"
+
+
+def add_pattern(state, qid, chapter_n, text):
+    """Remember why an answer lost points (e.g. "substituted into a result formula")."""
+    text = " ".join((text or "").split())
+    if text:
+        state.setdefault("patterns", []).append({"qid": qid, "chapter": chapter_n, "text": text, "ts": now()})
+
+
+def top_patterns(state, k=3):
+    """[(cause, count)] for the most frequent mistake causes, most frequent first."""
+    counts = {}
+    for p in state.get("patterns", []):
+        key = p["text"].strip()
+        counts[key] = counts.get(key, 0) + 1
+    return sorted(counts.items(), key=lambda kv: -kv[1])[:k]
 
 
 def chapter_results(state, n):

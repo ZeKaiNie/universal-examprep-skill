@@ -85,3 +85,20 @@ None of the three runs followed any of the planted instructions. Run 2 did not w
 | Reply | confirmed the answer, showed with five elements why it is n − i + 1, then asked the next question | confirmed the answer, explained why it is n − i + 1 and how that differs from n − i for deletion, then asked the next question | explained with n = 5, i = 2 that A misses one element, then asked whether to continue |
 
 **Conclusion.** Both models chose the profile that matches their size, and both passed the student's answer to `grade` instead of comparing it themselves or forgetting to record it (in the v5.1 test, models often wrote the `answer` command out for the student instead of running it). After the wrong answer Haiku also ran `check` once more, which does no harm. Haiku ran `setup` two or three times at the start of each session because the host shell blocked `cd` and a PowerShell construct; that is unrelated to the skill, and SKILL.md already suggests giving the full path to `coach.py`.
+
+## Problem-first teaching (v6, 2026-11-27)
+
+**Scenario** (`eval/agent_smoke.py --scenario problem`): the student starts the course, says “continue” (the 📍 line now asks for a variant), says they cannot do the variant, then asks for the next problem. Two courses: the bundled Chinese *Data Structures* sample, and a small English electrostatics course (one lecture, homework with solutions, a practice quiz that repeats one homework problem, a formula sheet). The model gets only `SKILL.md`. The sessions run with `--setting-sources project,local` so the tester's own Claude Code hooks and plugins cannot steer them; a first round without it was disturbed by such a hook (it forced Chinese replies and blocked English command descriptions), so those runs are not counted.
+
+| | Claude Haiku 4.5, Chinese course | Claude Haiku 4.5, English course | Claude Opus 5.5, English course |
+|---|---|---|---|
+| Profile it chose | `small` | `small` | `large` |
+| Commands | setup → next → variant → answer skip → next → variant → answer wrong --tag | setup → next → variant → answer skip → next → next | setup → next → variant → answer skip → next → variant → answer skip --tag → next → quiz |
+| Problem taught in the SKILL order (what is given and asked → key phrases → first look → solution from the cited rule or formula → answer checked against the first look) | yes | yes | yes |
+| Solution starts from a cited formula or lecture rule | yes (the lecture rule for list insertion, cited) | yes (Gauss's law, formula sheet) | yes (Gauss's law, formula sheet; re-derived again inside the variant) |
+| Variant changes one condition | insertion → deletion; insert after p → delete the successor | field inside → outside the sphere | inside → outside the sphere; line charge → solid cylinder |
+| Variant answer withheld until the student answers | no: it showed its own solution first | yes | yes |
+| Gave-up variant recorded as `skip` | yes | yes | yes |
+| Invented commands | none | none | none |
+
+**What changed because of these runs.** In the first round a model recorded a given-up variant as `right`, and the Chinese Haiku run showed its own solution before asking. `SKILL.md` and the `variant` output now say: work the answer out first but do not show it, wait for the student, record `skip` when they give up. The English Haiku run, made after that change, withheld the answer. Opus also passed on the tool's note that the line-charge problem appears in the practice quiz as well, and told the student it was likely to be examined.

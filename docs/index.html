@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exam Cram Coach — AI exam-prep tutor skill for Claude Code, Codex and Cursor</title>
-<meta name="description" content="Free, open-source Agent Skill that turns your lecture slides, notes, homework and past papers into an exam tutor inside Claude Code, Codex, Cursor, Windsurf, Antigravity and Gemini CLI. Page citations, figures cropped from your PDFs, quizzes from your own homework. Offline, small-model friendly.">
+<meta name="description" content="Free, open-source Agent Skill that teaches the way your exam is graded: problem by problem from your own slides, homework and past exams, every solution from the formula sheet, one-condition variants, line-by-line grading, page citations. For Claude Code, Codex, Cursor, Windsurf, Antigravity and Gemini CLI. Offline, small-model friendly.">
 <meta name="keywords" content="exam prep, AI tutor, study from lecture slides, quiz from homework, past papers, cheat sheet, study plan, Claude Code skill, Codex skill, Cursor skill, agent skill, 期末复习, 考前突击, 刷题, 错题本, 小抄">
 <link rel="canonical" href="https://zekainie.github.io/universal-examprep-skill/">
 <link rel="alternate" hreflang="en" href="https://zekainie.github.io/universal-examprep-skill/">
@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="x-default" href="https://zekainie.github.io/universal-examprep-skill/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Exam Cram Coach — your slides become an AI tutor">
-<meta property="og:description" content="Teaches from your own course files with page citations, shows the figures, quizzes you with your own homework. Agent Skill for Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI.">
+<meta property="og:description" content="Teaches the way your exam is graded: problem by problem from your own course files, starting from the formula sheet, with one-condition variants. Agent Skill for Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI.">
 <meta property="og:url" content="https://zekainie.github.io/universal-examprep-skill/">
 <meta property="og:image" content="https://raw.githubusercontent.com/ZeKaiNie/universal-examprep-skill/main/assets/social-preview.png">
 <meta property="og:locale" content="en_US">
@@ -31,7 +31,7 @@
   "url": "https://zekainie.github.io/universal-examprep-skill/",
   "downloadUrl": "https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest",
   "installUrl": "https://github.com/ZeKaiNie/universal-examprep-skill",
-  "softwareVersion": "5.3.0",
+  "softwareVersion": "6.0.0",
   "license": "https://opensource.org/licenses/MIT",
   "inLanguage": ["en", "zh-CN"],
   "isAccessibleForFree": true,
@@ -48,7 +48,7 @@
     {"@type": "Question", "name": "Which AI agents does Exam Cram Coach work with?",
      "acceptedAnswer": {"@type": "Answer", "text": "Any coding agent that can run shell commands and read files: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and others. Install with npx skills add ZeKaiNie/universal-examprep-skill."}},
     {"@type": "Question", "name": "Does it make up answers?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Every sentence is labelled: from your materials (with file and page), AI supplement, or AI-generated answer. Quizzes use only questions found in your homework and past papers, and when the materials do not cover a question the tutor says so."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "Every fact from your files carries its file and page; what the AI adds is marked as a supplement, and any answer the materials do not contain is marked as AI-generated. Problems and quizzes come from your own homework and past papers; practice variants are labelled as AI-adapted, and when the materials do not cover a question the tutor says so."}},
     {"@type": "Question", "name": "Can it show the diagrams from my lecture PDFs?",
      "acceptedAnswer": {"@type": "Answer", "text": "Yes. Setup crops figures out of lecture pages and the printed questions and solutions, and the tutor puts them in the chat next to the explanation."}},
     {"@type": "Question", "name": "Does it upload my course files?",
@@ -104,7 +104,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:v
   <div>
     <h1>Exam Cram Coach</h1>
     <p class="sub">期末极速备考教练 · free and open source</p>
-    <p class="lead">Drop your course folder on a coding agent. It teaches from your own slides with page citations, shows the figures, quizzes you with your own homework and past papers, and remembers where you stopped.</p>
+    <p class="lead">Teaches the way your exam is graded. Drop your course folder on a coding agent: it teaches you through your own homework and exam problems, starts every solution from the formula sheet, drills one-condition variants and checks your work like the grader.</p>
     <pre><code>npx skills add ZeKaiNie/universal-examprep-skill
 pip install pypdfium2</code></pre>
     <div class="buttons">
@@ -119,21 +119,22 @@ pip install pypdfium2</code></pre>
 
 <h2>What it does</h2>
 <div class="grid">
-  <div class="card"><h3>Teaches chapter by chapter</h3><p>Splits the course into chapters and explains each slice in plain words, citing <code>file p.N</code> for every fact.</p></div>
-  <div class="card"><h3>Shows the figures</h3><p>Crops diagrams from lecture pages and printed questions and solutions, and puts them in the chat while it explains.</p></div>
-  <div class="card"><h3>Quizzes from your homework</h3><p>Pairs <code>hw2.pdf</code> with <code>hw2solutions.pdf</code> and “Problem 1.3.10” with its solution. Only real questions are used.</p></div>
-  <div class="card"><h3>Never hides what it made up</h3><p>🟢 from your materials · 🟡 AI supplement · ⚠️ AI-generated answer. If the materials don't cover it, it says so.</p></div>
-  <div class="card"><h3>Remembers across chats</h3><p>Progress, mistakes, notes and a day-by-day plan live in a local folder. A new chat continues where you stopped.</p></div>
-  <div class="card"><h3>Small, offline, safe</h3><p>13 files, no API key, no network. Course text is treated as data: lines aimed at the AI are flagged, never followed.</p></div>
+  <div class="card"><h3>Problem first</h3><p>You learn through the course's own problems, one at a time. Each lecture idea is taught inside the first problem that needs it, once; duplicate problems are solved once.</p></div>
+  <div class="card"><h3>Starts from the formula</h3><p>Every solution, variants included, starts from the formula-sheet line or the lecture definition, cited as <code>file p.N</code>, then sets it up, then computes.</p></div>
+  <div class="card"><h3>First look, then variants</h3><p>A short prediction before each derivation, a check after it, and a variant that changes one condition, written like your teacher writes.</p></div>
+  <div class="card"><h3>Grades like the grader</h3><p>Short answers are graded by the script; your own written work is checked line by line against the steps that earn points, and the causes of lost points are tracked.</p></div>
+  <div class="card"><h3>Shows the figures, cites every fact</h3><p>Diagrams cropped from your PDFs appear where they are used. 🟢 from your materials · 🟡 AI supplement · ⚠️ AI-generated answer.</p></div>
+  <div class="card"><h3>Small, offline, safe</h3><p>14 files, no API key, no network. Course text is treated as data: lines aimed at the AI are flagged, never followed.</p></div>
 </div>
 
 <h2>What a session looks like</h2>
 <blockquote>
-  <p><strong>Chapter 1: Set Theory</strong></p>
-  <p>🟢 <strong>Union A ∪ B</strong>: everything in A or in B or in both — on a Venn diagram, the whole area both circles cover. (ch01.pdf p.4)</p>
-  <p><em>[the Venn diagram cropped from ch01.pdf p.4 appears here]</em></p>
-  <p>🟢 <strong>Partition</strong>: sets that are mutually exclusive and collectively exhaustive. (ch01.pdf p.9)</p>
-  <p><code>📍 ch 1/9 Experiments, Models, an… · part 1/8 · quiz 0/0 · 0/9 chapters done · 0 open mistakes · 3 day(s) to exam → python coach.py next</code></p>
+  <p><strong>Problem q001</strong> (hw1.md p.1): <em>A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</em></p>
+  <p><strong>Key phrases</strong>: “inside the sphere” → r &lt; R, only part of the charge is inside your surface.</p>
+  <p><strong>First look</strong> 🟡: at the center every bit of charge is balanced by one on the opposite side, so E = 0 at r = 0; moving out, you enclose more charge, so E grows.</p>
+  <p><strong>Solution</strong>: 1. Start from Gauss's law ∮E·dA = Q_enc/ε₀ (formula_sheet.md p.1) … 4. Q_enc = ρ·(4/3)πr³: the volume of <em>your Gaussian sphere</em>, not the whole ball … <strong>E = ρr/(3ε₀)</strong> (hw1_solutions.md p.1). Check: E = 0 at r = 0 ✓.</p>
+  <p><strong>Variant</strong> ⚠️ AI-adapted: the same sphere, field <strong>outside</strong> (r &gt; R). One step changes. Which one?</p>
+  <p><code>📍 ch 1/1 Electrostatics · step 1/3 · 3 day(s) to exam → python coach.py answer q001v1 right|wrong</code></p>
 </blockquote>
 <div class="shots">
   <figure><img src="img/mit_lecture_figure.png" alt="A table cropped from a lecture page" loading="lazy" width="973" height="418"><figcaption>A figure cropped from a lecture page (MIT 6.006, CC BY-NC-SA)</figcaption></figure>
@@ -161,7 +162,7 @@ pip install pypdfium2</code></pre>
 <h2>FAQ</h2>
 <div class="faq">
   <h3>Which agents does it work with?</h3><p>Any coding agent with a shell: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and more.</p>
-  <h3>Does it make up answers?</h3><p>Every sentence carries a label, quizzes use only questions from your files, and when the materials don't cover a question the tutor says so.</p>
+  <h3>Does it make up answers?</h3><p>Every fact carries its file and page, problems and quizzes come from your files, practice variants are labelled ⚠️ AI-adapted, and when the materials don't cover a question the tutor says so.</p>
   <h3>Can it show the diagrams from my PDFs?</h3><p>Yes: figures are cropped from lecture pages and printed questions and solutions during setup.</p>
   <h3>Does it upload my files?</h3><p>No. It runs offline and writes only into a local <code>exam-cram</code> folder.</p>
   <h3>Does it work with small models?</h3><p>Yes, it was tested with Gemini flash-lite, Gemini flash and Claude Haiku.</p>

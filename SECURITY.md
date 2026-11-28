@@ -4,7 +4,7 @@ English · [中文](#中文)
 
 ## What gets installed
 
-`npx skills add ZeKaiNie/universal-examprep-skill` and the release zip install one folder, [`skills/universal-exam-cram-coach/`](skills/universal-exam-cram-coach/). It holds 13 files: `SKILL.md`, `LICENSE`, `coach.py` and the `coach/` Python package. The Claude Code plugin route first clones this repository as a marketplace, then installs only that folder as the plugin.
+`npx skills add ZeKaiNie/universal-examprep-skill` and the release zip install one folder, [`skills/universal-exam-cram-coach/`](skills/universal-exam-cram-coach/). It holds 14 files: `SKILL.md`, `LICENSE`, `coach.py` and the `coach/` Python package. The Claude Code plugin route first clones this repository as a marketplace, then installs only that folder as the plugin.
 
 ## What the code does
 
@@ -42,7 +42,7 @@ Please use GitHub's private vulnerability reporting on this repository (**Securi
 
 ## 中文
 
-**安装的是什么。** 用 `npx skills add ZeKaiNie/universal-examprep-skill` 或发布包安装时，装进智能体的只有 [`skills/universal-exam-cram-coach/`](skills/universal-exam-cram-coach/) 这一个文件夹，共 13 个文件：`SKILL.md`、`LICENSE`、`coach.py` 和 `coach/` 代码包。Claude Code 插件方式会先把本仓库克隆为插件市场，再只把这个文件夹安装为插件。
+**安装的是什么。** 用 `npx skills add ZeKaiNie/universal-examprep-skill` 或发布包安装时，装进智能体的只有 [`skills/universal-exam-cram-coach/`](skills/universal-exam-cram-coach/) 这一个文件夹，共 14 个文件：`SKILL.md`、`LICENSE`、`coach.py` 和 `coach/` 代码包。Claude Code 插件方式会先把本仓库克隆为插件市场，再只把这个文件夹安装为插件。
 
 **代码做什么。**
 

@@ -11,7 +11,7 @@ import re
 import sys
 import time
 
-from . import __version__, chapters as chmod, extract, figures as figmod, guard as gd, index as idx, questions as qmod, state as st
+from . import __version__, chapters as chmod, extract, figures as figmod, guard as gd, index as idx, questions as qmod, state as st, units as um
 from .text import is_mostly_cjk, pack, shorten
 
 CHAPTERS_FILE = "chapters.json"
@@ -135,6 +135,45 @@ _T = {
                    "⏰ Not enough time for every chapter. Start with the ones past exams ask most: %s (python coach.py goto N)"),
     "q_count": ("题", "q"),
     "exam_q": ("真题", "exam"),
+    "step": ("步", "step"),
+    "unit_head": ("第 %d 章：%s · 第 %d/%d 步 · 题 %s", "Chapter %d: %s · step %d/%d · problem %s"),
+    "read_head": ("第 %d 章：%s · 第 %d/%d 步 · 没有题目用到的讲义", "Chapter %d: %s · step %d/%d · lecture text no problem uses"),
+    "also_in": ("同一道题也出现在", "The same problem also appears in"),
+    "also_exam": ("（真题考过它）", "(a past exam asked it)"),
+    "unit_lecture": ("📖 这道题用到的讲义（讲到用它的那一步时讲，只讲一次）", "📖 Lecture text this problem needs (teach each idea at the step that uses it, once)"),
+    "unit_more": ("还用到这些讲义（篇幅所限没打印，需要时运行）", "It also uses these lecture pieces (not printed to save space; run when needed)"),
+    "unit_formulas": ("🧮 公式表上可能的起点（解答第一行从这里选，注明出处）", "🧮 Possible starting formulas on the formula sheet (pick the solution's first line here and cite it)"),
+    "unit_answer": ("参考答案（照它讲：从初始公式写起，一步一行）", "Reference answer (teach from it: start from the formula, one step per line)"),
+    "hint_variant": ("讲完这道题，出一道变形题：python coach.py variant %s", "After this problem, give a variant: python coach.py variant %s"),
+    "read_label": ("🟢 下面这些讲义没有题目用到：简短讲一遍，对着图讲（图是什么、看哪里、记住哪一句）",
+                   "🟢 No problem uses the text below: teach it briefly and explain each figure (what it is, where to look, one line to remember)"),
+    "variant_head": ("变形题 %s：从 %s 改一个条件", "Variant %s: change one condition of %s"),
+    "variant_orig": ("原题和参考答案（只给你看，别原样念给学生）", "Original problem and its reference answer (for you; do not read it out)"),
+    "variant_style": ("老师出题的样子（照这个语气和格式写变形题）", "How this teacher writes questions (copy this tone and format)"),
+    "variant_dims": ("一次只改一个条件，从下面选最像考试会改的一种",
+                     "Change one condition only; pick the change an exam is most likely to make"),
+    "variant_dim_list": ("  1. 已知量：均匀 → 不均匀，数字 → 字母，多给或少给一个量\n"
+                         "  2. 形状或结构：实心 → 空心，圆柱 → 球，换数据结构或输入规模\n"
+                         "  3. 要求的量：反过来问，或求另一个量（电场 → 电势，时间 → 空间）\n"
+                         "  4. 位置或边界：换观察点，端点、零、空、极限情况\n"
+                         "  5. 和本章另一道题合起来",
+                         "  1. What is given: uniform → non-uniform, numbers → symbols, one quantity more or less\n"
+                         "  2. Shape or structure: solid → hollow, cylinder → sphere, another data structure or input size\n"
+                         "  3. What is asked: ask it backwards, or ask for another quantity (field → potential, time → space)\n"
+                         "  4. Position or boundary: another point, an endpoint, zero, empty, a limiting case\n"
+                         "  5. Combine it with another problem of this chapter"),
+    "variant_rules": ("先自己从初始公式把变形题解出来，但不要给学生看解答：只出题（标 ⚠️ AI 改编，不是原题），等学生作答后再对照讲解。记录：python coach.py answer %s right|wrong|skip [--tag \"错因\"]",
+                      "Work out the answer yourself from the starting formula first, but do not show it: give only the variant (labelled ⚠️ AI-adapted, not an original problem), wait for the student's answer, then compare and explain. Record: python coach.py answer %s right|wrong|skip [--tag \"cause\"]"),
+    "variant_of": ("变形题，原题 %s", "variant of %s"),
+    "variant_grade": ("变形题没有材料里的参考答案：对照你自己从初始公式推出的解答判断，再记录：python coach.py answer %s right|wrong",
+                      "A variant has no reference answer in the materials: compare with your own solution from the starting formula, then record: python coach.py answer %s right|wrong"),
+    "tag_ok": ("已记下错因", "Mistake cause saved"),
+    "patterns": ("常犯的错", "Recurring mistakes"),
+    "coverage": ("已讲到", "Covered"),
+    "cov_problems": ("题目 %d/%d", "problems %d/%d"),
+    "cov_pieces": ("讲义段落 %d/%d", "lecture pieces %d/%d"),
+    "page_none": ("找不到这一页", "No such page"),
+    "index_head": ("题目索引（按章，开卷考试时用来找相似题）", "Problem index (by chapter; use it to find a similar problem in an open-book exam)"),
 }
 
 # Model profiles: one switch, chosen by the agent for itself, sets how much text each step prints.
@@ -210,7 +249,7 @@ def footer(state, w, next_cmd):
     c = st.chapter(state)
     if c and c["status"] == "todo":
         right, asked = st.chapter_results(state, c["n"])
-        parts.append(("第 %d/%d 章《%s》段 %d/%d" if w.zh else "ch %d/%d %s · part %d/%d")
+        parts.append(("第 %d/%d 章《%s》第 %d/%d 步" if w.zh else "ch %d/%d %s · step %d/%d")
                      % (c["n"], total, shorten(c["title"], 24), min(c["part"], c["parts"]), c["parts"]))
         parts.append(("本章题 %d/%d" if w.zh else "quiz %d/%d") % (right, asked))
     parts.append(("已完成 %d/%d 章" if w.zh else "%d/%d chapters done") % (done, total))
@@ -316,6 +355,80 @@ def render_part(part):
         out.append(text)
         out.append("")
     return "\n".join(out).rstrip()
+
+
+def render_pieces(pieces):
+    """[(file, page, text)] → material text with `[file p.N]` anchors."""
+    return render_part([("%s p.%s" % (f, pg), txt) for f, pg, txt in pieces])
+
+
+def load_units(ws):
+    """{chapter: {units, leftover}} from units.json, or None for a workspace made before v6."""
+    data = _read_json(os.path.join(ws, um.UNITS_FILE))
+    return None if data is None else {u["chapter"]: u for u in data}
+
+
+def load_formulas(ws):
+    return _read_json(os.path.join(ws, um.FORMULAS_FILE), [])
+
+
+def chapter_steps(ch, unit_info, slice_chars):
+    """Ordered teaching steps of a chapter: [("unit", qid, pieces) ..., ("read", None, pieces) ...].
+
+    Problems come first, each with the lecture pieces it is the first to need; the pieces no
+    problem uses follow, grouped into slices. pieces are [(file, page, text)]. Without unit
+    data (a workspace from before v6) the chapter is read slice by slice.
+    """
+    if unit_info is None:
+        out = []
+        for part in chapter_parts(ch, slice_chars):
+            pieces = []
+            for anchor, txt in part:
+                f, _, pg = anchor.rpartition(" p.")
+                pieces.append((f, int(pg), txt))
+            out.append(("read", None, pieces))
+        return out
+    lookup = {(f, pg, i): txt for f, pg, i, txt in um.lecture_pieces(ch.blocks)}
+    steps = [("unit", u["qid"], [(f, pg, lookup.get((f, pg, i), "")) for f, pg, i in u["pieces"]])
+             for u in unit_info["units"]]
+    cur, size = [], 0
+    for f, pg, i in unit_info["leftover"]:
+        txt = lookup.get((f, pg, i), "")
+        if cur and size + len(txt) > slice_chars:
+            steps.append(("read", None, cur))
+            cur, size = [], 0
+        cur.append((f, pg, txt))
+        size += len(txt)
+    if cur:
+        steps.append(("read", None, cur))
+    return steps
+
+
+def coverage(ws, state):
+    """(problems taught, problems, lecture pieces taught, lecture pieces) over the whole course."""
+    units = load_units(ws)
+    if units is None:
+        return None
+    chs = {c.number: c for c in load_chapters(ws)}
+    done_q = all_q = done_p = all_p = 0
+    for c in state["chapters"]:
+        if c["n"] not in chs or c["n"] not in units:
+            continue
+        steps = chapter_steps(chs[c["n"]], units[c["n"]], state["slice_chars"])
+        upto = len(steps) if c["status"] in ("done", "verified") else min(c["part"], len(steps))
+        for k, (kind, _, pieces) in enumerate(steps):
+            all_q += kind == "unit"
+            all_p += len(pieces)
+            if k < upto:
+                done_q += kind == "unit"
+                done_p += len(pieces)
+    return done_q, all_q, done_p, all_p
+
+
+def want_variant(state):
+    """Offer a variant after each problem unless the exam is a day away."""
+    d = st.days_left(state)
+    return d is None or d >= 2
 
 
 def print_material(text, w):
@@ -445,6 +558,8 @@ def cmd_setup(args):
     bank = qmod.extract_questions(sources, chapters)
     fig_records += attach_question_figures(materials, ws, bank, pdf_infos, sources)
     chunks = idx.build_chunks(chapters)
+    units = um.build_units(chapters, bank)
+    formulas = um.formula_lines(sources)
 
     # readable chapter files (short names: deep Windows paths hit the 260-char limit)
     for old in os.listdir(os.path.join(ws, "chapters")):
@@ -466,14 +581,17 @@ def cmd_setup(args):
     _write_json(os.path.join(ws, CHAPTERS_FILE), [c.to_dict() for c in chapters])
     _write_json(os.path.join(ws, BANK_FILE), bank)
     _write_json(os.path.join(ws, FIGURES_FILE), fig_records)
+    _write_json(os.path.join(ws, um.UNITS_FILE), units)
+    _write_json(os.path.join(ws, um.FORMULAS_FILE), formulas)
     idx.save_index(ws, chunks)
+    unit_by_ch = {u["chapter"]: u for u in units}
 
     course = args.name or os.path.basename(materials.rstrip("\\/")) or "course"
     ch_summaries = []
     for ch in chapters:
         ch_summaries.append({
             "n": ch.number, "title": ch.title, "sources": ch.sources,
-            "parts": len(chapter_parts(ch, slice_chars)),
+            "parts": len(chapter_steps(ch, unit_by_ch.get(ch.number), slice_chars)),
             "questions": sum(1 for q in bank if q["chapter"] == ch.number),
         })
     exam_date = exam_date_arg(args)
@@ -505,7 +623,17 @@ def cmd_setup(args):
     for c in state["chapters"]:
         print("  %2d. %s  [%s; %d %s]" % (c["n"], c["title"], ", ".join(c["sources"]), c["questions"], w("questions")))
     answered = sum(1 for q in bank if q["answer"])
-    print("%s: %d (%d %s)" % (w("questions"), len(bank), answered, w("with_answers")))
+    merged = sum(len(q.get("also") or []) for q in bank)
+    print("%s: %d (%d %s%s)" % (w("questions"), len(bank), answered, w("with_answers"),
+                               ("; %d duplicate(s) merged" % merged) if merged else ""))
+    n_units = sum(len(u["units"]) for u in units)
+    n_used = sum(len(x["pieces"]) for u in units for x in u["units"])
+    n_pieces = n_used + sum(len(u["leftover"]) for u in units)
+    print(("教学单元：%d 道题；讲义 %d 段中 %d 段讲在题里，其余 %d 段单独读" if lang == "zh" else
+           "Teaching units: %d problems; %d lecture pieces, %d taught inside a problem, %d read on their own")
+          % ((n_units, n_pieces, n_used, n_pieces - n_used)))
+    if formulas:
+        print(("公式表：%d 条公式（讲题时从这里找起点）" if lang == "zh" else "Formula sheet: %d formula lines (starting points for solutions)") % len(formulas))
     n_fig = sum(1 for f in fig_records if f["kind"] == "figure")
     n_q = sum(1 for f in fig_records if f["kind"] in ("question", "answer"))
     print("%s: %d + %d question/answer crops%s" % (w("figures_count"), n_fig, n_q, ("; %d %s" % (n_scan, w("scan_note"))) if n_scan else ""))
@@ -549,10 +677,16 @@ def cmd_status(args):
         mark = "→" if cur and c["n"] == cur["n"] else " "
         right, asked = st.chapter_results(state, c["n"])
         print(" %s %2d. %-40s %-9s %s %d/%d  quiz %d/%d" % (
-            mark, c["n"], shorten(c["title"], 40), c["status"], w("part"), min(c["part"], c["parts"]), c["parts"], right, asked))
+            mark, c["n"], shorten(c["title"], 40), c["status"], w("step"), min(c["part"], c["parts"]), c["parts"], right, asked))
+    cov = coverage(ws, state)
+    if cov:
+        print("%s: %s · %s" % (w("coverage"), w("cov_problems") % cov[:2], w("cov_pieces") % cov[2:]))
     om = st.open_mistakes(state)
     conf = [n for n in state["notes"] if n["type"] == "confusion"]
     print("%s: %d %s | %s: %d" % (w("mistakes"), len(om), w("open"), w("confusions"), len(conf)))
+    top = st.top_patterns(state)
+    if top:
+        print("%s: %s" % (w("patterns"), "; ".join("%s ×%d" % kv for kv in top)))
     groups = daily_groups(state)
     if groups and groups[0]:
         print("%s: %s  (python coach.py plan)" % (w("plan_today"), ", ".join("ch%d" % c["n"] for c in groups[0])))
@@ -607,6 +741,52 @@ def _remember_shown(ws, state):
         st.save(ws, state)
 
 
+def _print_reference(q, w, ws, label=None):
+    print("--- %s ---" % (label or w("ref_answer")))
+    if q["answer"]:
+        src = q.get("answer_source") or q["source"]
+        print("🟢 (%s p.%s)" % (src["file"], src["page"]))
+        print_material(q["answer"], w)
+        _print_figs(ws, w("a_fig"), q.get("answer_figures"))
+    else:
+        print(w("no_ref"))
+
+
+def _print_unit(ws, state, w, q, pieces, formulas, budget):
+    """One teaching unit: the problem, the lecture text it needs, starting formulas, the reference answer."""
+    _print_question(q, w, ws)
+    if q.get("also"):
+        print("%s: %s%s" % (w("also_in"), ", ".join("%s p.%s" % (s["file"], s["page"]) for s in q["also"]),
+                            (" " + w("also_exam")) if q.get("also_exam") else ""))
+    if pieces:
+        shown, size = [], 0
+        for pc in pieces:
+            if shown and size + len(pc[2]) > budget:
+                break
+            shown.append(pc)
+            size += len(pc[2])
+        print("")
+        print(w("unit_lecture") + ":")
+        print_material(render_pieces(shown), w)
+        figs = figures_for_pages(load_figures(ws), [(f, pg) for f, pg, _ in shown])
+        for f in figs:
+            full = _abs_fig(ws, f["path"])
+            _SHOWN.append(full)
+            print("  🖼 [%s p.%s] %s" % (f["file"], f["page"], full))
+        rest = list(dict.fromkeys((f, pg) for f, pg, _ in pieces[len(shown):]))
+        if rest:
+            print(w("unit_more") + ":")
+            for f, pg in rest:
+                print('  python coach.py page "%s" %s' % (f, pg))
+    starts = um.starting_formulas(q, formulas)
+    if starts:
+        print("")
+        print(w("unit_formulas") + ":")
+        print_material("\n".join("[%s p.%s] %s" % (f["file"], f["page"], f["text"]) for f in starts), w)
+    print("")
+    _print_reference(q, w, ws, w("unit_answer"))
+
+
 def cmd_next(args):
     ws, state, w = load_ws(args)
     cur = st.chapter(state)
@@ -619,8 +799,9 @@ def cmd_next(args):
     chs = {c.number: c for c in load_chapters(ws)}
     ch = chs[cur["n"]]
     slice_chars = args.chars or state["slice_chars"]
-    parts = chapter_parts(ch, slice_chars)
-    cur["parts"] = len(parts)
+    units = load_units(ws)
+    steps = chapter_steps(ch, units.get(cur["n"]) if units is not None else None, slice_chars)
+    cur["parts"] = len(steps)
     if args.back:
         cur["part"] = max(0, cur["part"] - 2)
     elif args.repeat:
@@ -628,7 +809,8 @@ def cmd_next(args):
     k = cur["part"]
     head = ("第 %d 章：%s" if w.zh else "Chapter %d: %s") % (cur["n"], cur["title"])
     bank = load_bank(ws)
-    if not parts:
+    examples = profile_of(state)["examples"]
+    if not steps:
         print("=== %s ===" % head)
         print(w("no_text_ch"))
         for rel in cur["sources"]:
@@ -638,31 +820,43 @@ def cmd_next(args):
             for f in ch.figures:
                 print("  - " + os.path.join(state["materials"], f))
         cur["part"] = 0
-        _print_examples(w, ws, bank, cur["n"], profile_of(state)["examples"])
+        _print_examples(w, ws, bank, cur["n"], examples)
         print("%s | %s" % (w("hint_quiz"), w("hint_done")))
         st.save(ws, state)
         print(footer(state, w, "python coach.py quiz"))
         return 0
-    if k >= len(parts):
-        print("=== %s (%s %d/%d) ===" % (head, w("part"), len(parts), len(parts)))
+    if k >= len(steps):
+        print("=== %s (%s %d/%d) ===" % (head, w("step"), len(steps), len(steps)))
         print(w("ch_end"))
-        _print_examples(w, ws, bank, cur["n"], profile_of(state)["examples"])
+        _print_examples(w, ws, bank, cur["n"], examples)
         print("%s | %s" % (w("hint_quiz"), w("hint_done")))
         st.save(ws, state)
         print(footer(state, w, "python coach.py quiz"))
         return 0
-    print("=== %s (%s %d/%d) ===" % (head, w("part"), k + 1, len(parts)))
-    print(w("material_label"))
-    print_material(render_part(parts[k]), w)
-    figs = figures_for_pages(load_figures(ws), part_pages(parts[k]))
-    if figs:
-        print("")
-        print(w("slice_figs") + ":")
-        for f in figs:
-            full = _abs_fig(ws, f["path"])
-            _SHOWN.append(full)
-            print("  [%s p.%s] %s" % (f["file"], f["page"], full))
-        print("  (%s)" % w("export_hint"))
+    kind, qid, pieces = steps[k]
+    q = _find_q(bank, qid) if kind == "unit" else None
+    if q is not None:
+        print("=== %s ===" % (w("unit_head") % (cur["n"], cur["title"], k + 1, len(steps), qid)))
+        _print_unit(ws, state, w, q, pieces, load_formulas(ws), slice_chars)
+        next_cmd = ("python coach.py variant %s" % qid) if want_variant(state) else "python coach.py next"
+        print("\n" + w("hint_variant") % qid)
+    else:
+        label = w("read_head") % (cur["n"], cur["title"], k + 1, len(steps)) if units is not None else \
+            "%s (%s %d/%d)" % (head, w("step"), k + 1, len(steps))
+        print("=== %s ===" % label)
+        print(w("read_label") if units is not None else w("material_label"))
+        print_material(render_pieces(pieces), w)
+        figs = figures_for_pages(load_figures(ws), list(dict.fromkeys((f, pg) for f, pg, _ in pieces)))
+        if figs:
+            print("")
+            print(w("slice_figs") + ":")
+            for f in figs:
+                full = _abs_fig(ws, f["path"])
+                _SHOWN.append(full)
+                print("  [%s p.%s] %s" % (f["file"], f["page"], full))
+            print("  (%s)" % w("export_hint"))
+        next_cmd = "python coach.py next"
+        print("\n%s | %s" % (w("hint_next"), w("hint_ask")))
     if k == 0 and ch.figures:
         print("\n" + w("figures") + ":")
         for f in ch.figures:
@@ -670,19 +864,34 @@ def cmd_next(args):
             _SHOWN.append(full)
             print("  - " + full)
     cur["part"] = k + 1
-    if cur["part"] >= len(parts):
+    if cur["part"] >= len(steps):
         print("")
-        _print_examples(w, ws, bank, cur["n"], profile_of(state)["examples"])
+        _print_examples(w, ws, bank, cur["n"], examples)
         print("%s | %s" % (w("hint_quiz"), w("hint_done")))
-        next_cmd = "python coach.py quiz"
-    else:
-        print("\n%s | %s" % (w("hint_next"), w("hint_ask")))
-        next_cmd = "python coach.py next"
+        if not next_cmd.startswith("python coach.py variant"):
+            next_cmd = "python coach.py quiz"
     if _SHOWN:
         state["last_figures"] = list(dict.fromkeys(_SHOWN))
     st.save(ws, state)
     print(footer(state, w, next_cmd))
     return 0
+
+
+def cmd_page(args):
+    ws, state, w = load_ws(args)
+    for ch in load_chapters(ws):
+        for f, pg, txt in ch.blocks:
+            if f == args.file and pg == args.page:
+                print("=== %s p.%s (ch%d) ===" % (f, pg, ch.number))
+                print_material(render_pieces([(f, pg, txt)]), w)
+                for fig in figures_for_pages(load_figures(ws), [(f, pg)]):
+                    full = _abs_fig(ws, fig["path"])
+                    _SHOWN.append(full)
+                    print("  🖼 " + full)
+                _remember_shown(ws, state)
+                return 0
+    print("%s: %s p.%s" % (w("page_none"), args.file, args.page))
+    return 2
 
 
 def cmd_chapter(args):
@@ -801,14 +1010,7 @@ def _print_question(q, w, ws, with_answer=False):
             print_material(options, w)
     _print_figs(ws, w("q_fig"), q.get("figures"))
     if with_answer:
-        print("--- %s ---" % w("ref_answer"))
-        if q["answer"]:
-            src = q.get("answer_source") or q["source"]
-            print("🟢 (%s p.%s)" % (src["file"], src["page"]))
-            print_material(q["answer"], w)
-            _print_figs(ws, w("a_fig"), q.get("answer_figures"))
-        else:
-            print(w("no_ref"))
+        _print_reference(q, w, ws)
 
 
 def cmd_quiz(args):
@@ -834,6 +1036,58 @@ def _find_q(bank, qid):
     return next((q for q in bank if q["id"] == qid), None)
 
 
+def _find_variant(state, vid):
+    return next((v for v in state.get("variants", []) if v["id"] == vid), None)
+
+
+def cmd_variant(args):
+    ws, state, w = load_ws(args)
+    bank = load_bank(ws)
+    q = _find_q(bank, args.qid)
+    if q is None:
+        print("%s: %s" % (w("unknown_q"), args.qid))
+        return 2
+    variants = state.setdefault("variants", [])
+    vid = "%sv%d" % (q["id"], 1 + sum(1 for v in variants if v["parent"] == q["id"]))
+    variants.append({"id": vid, "parent": q["id"], "chapter": q["chapter"], "text": (args.text or "").strip(), "ts": st.now()})
+    st.save(ws, state)
+    print("=== %s ===" % (w("variant_head") % (vid, q["id"])))
+    print("--- %s ---" % w("variant_orig"))
+    _print_question(q, w, ws)
+    _print_reference(q, w, ws)
+    style = next((x for x in bank if x["chapter"] == q["chapter"] and x["id"] != q["id"]
+                  and x["source"].get("kind") == "exam" and x["question"]), None)
+    if style:
+        print("--- %s (%s p.%s) ---" % (w("variant_style"), style["source"]["file"], style["source"]["page"]))
+        print_material(shorten(style["question"], 400), w)
+    print("")
+    print(w("variant_dims") + ":")
+    print(w("variant_dim_list"))
+    print(w("variant_rules") % vid)
+    _remember_shown(ws, state)
+    print(footer(state, w, "python coach.py answer %s right|wrong" % vid))
+    return 0
+
+
+def cmd_tag(args):
+    ws, state, w = load_ws(args)
+    bank = load_bank(ws)
+    q = _find_q(bank, args.qid)
+    v = None if q else _find_variant(state, args.qid)
+    if q is None and v is None:
+        print("%s: %s" % (w("unknown_q"), args.qid))
+        return 2
+    st.add_pattern(state, args.qid, (q or v)["chapter"], args.text)
+    st.save(ws, state)
+    print("%s: %s → %s" % (w("tag_ok"), args.qid, args.text.strip()))
+    top = st.top_patterns(state)
+    if top:
+        print("%s: %s" % (w("patterns"), "; ".join("%s ×%d" % kv for kv in top)))
+    cur = st.chapter(state)
+    print(footer(state, w, "python coach.py quiz" if cur and cur["part"] >= cur["parts"] else "python coach.py next"))
+    return 0
+
+
 def cmd_check(args):
     ws, state, w = load_ws(args)
     q = _find_q(load_bank(ws), args.qid)
@@ -849,6 +1103,10 @@ def cmd_check(args):
 def cmd_grade(args):
     ws, state, w = load_ws(args)
     q = _find_q(load_bank(ws), args.qid)
+    if q is None and _find_variant(state, args.qid):
+        print(w("variant_grade") % args.qid)
+        print(footer(state, w, "python coach.py answer %s right|wrong" % args.qid))
+        return 0
     if q is None:
         print("%s: %s" % (w("unknown_q"), args.qid))
         return 2
@@ -882,13 +1140,17 @@ def cmd_grade(args):
 def cmd_answer(args):
     ws, state, w = load_ws(args)
     q = _find_q(load_bank(ws), args.qid)
-    if q is None:
+    v = None if q else _find_variant(state, args.qid)
+    if q is None and v is None:
         print("%s: %s" % (w("unknown_q"), args.qid))
         return 2
-    st.record_result(state, args.qid, q["chapter"], args.result, args.note or "")
+    chapter_n = (q or v)["chapter"]
+    st.record_result(state, args.qid, chapter_n, args.result, args.note or "")
+    if args.tag:
+        st.add_pattern(state, args.qid, chapter_n, args.tag)
     st.save(ws, state)
-    right, asked = st.chapter_results(state, q["chapter"])
-    print("%s: %s %s | ch%s quiz %d/%d | %s %d" % (w("recorded"), args.qid, args.result, q["chapter"], right, asked, w("mistakes"), len(st.open_mistakes(state))))
+    right, asked = st.chapter_results(state, chapter_n)
+    print("%s: %s %s | ch%s quiz %d/%d | %s %d" % (w("recorded"), args.qid, args.result, chapter_n, right, asked, w("mistakes"), len(st.open_mistakes(state))))
     cur = st.chapter(state)
     nxt = "python coach.py quiz" if cur and cur["part"] >= cur["parts"] else "python coach.py next"
     print(footer(state, w, nxt))
@@ -938,7 +1200,13 @@ def cmd_mistakes(args):
         return 0
     for m in om:
         q = _find_q(bank, m["qid"])
-        print("=== %s ×%d %s ===" % (m["qid"], m["count"], m.get("note", "")))
+        v = None if q else _find_variant(state, m["qid"])
+        extra = (" (%s)" % (w("variant_of") % v["parent"])) if v else ""
+        print("=== %s ×%d%s %s ===" % (m["qid"], m["count"], extra, m.get("note", "")))
+        if v and v.get("text"):
+            print("⚠️ " + v["text"])
+        if v:
+            q = _find_q(bank, v["parent"])
         if q:
             _print_question(q, w, ws, with_answer=args.answers)
         print("")
@@ -952,6 +1220,9 @@ def cmd_cheatsheet(args):
     ws, state, w = load_ws(args)
     bank = load_bank(ws)
     out = [("# %s 考前小抄" if w.zh else "# %s cheat sheet") % state["course"], "", w("cheatsheet_note"), ""]
+    top = st.top_patterns(state, 5)
+    if top:
+        out += ["**%s**" % w("patterns")] + ["- %s ×%d" % kv for kv in top] + [""]
 
     def excerpt(text, n, ref):
         if gd.flagged_lines(text, limit=1):
@@ -978,6 +1249,12 @@ def cmd_cheatsheet(args):
             out.append("**%s**" % ("错题" if w.zh else "Mistakes"))
             for m in mist:
                 q = _find_q(bank, m["qid"])
+                v = None if q else _find_variant(state, m["qid"])
+                if v:
+                    out.append("- [%s] ⚠️ %s: %s" % (m["qid"], w("variant_of") % v["parent"], v.get("text") or ""))
+                    if m.get("note"):
+                        out.append("  - " + m["note"])
+                    continue
                 if not q:
                     continue
                 qref = "%s p.%s" % (q["source"]["file"], q["source"]["page"])
@@ -991,6 +1268,16 @@ def cmd_cheatsheet(args):
                 if m.get("note"):
                     out.append("  - " + m["note"])
             out.append("")
+    out += ["## %s" % w("index_head"), ""]
+    for c in state["chapters"]:
+        items = [q for q in bank if q["chapter"] == c["n"]]
+        if not items:
+            continue
+        out.append("**%d. %s**" % (c["n"], c["title"]))
+        for q in items:
+            ref = "%s p.%s" % (q["source"]["file"], q["source"]["page"])
+            out.append("- [%s] %s (%s)" % (q["id"], excerpt(q["question"] or q["source"].get("head", ""), 90, ref), ref))
+        out.append("")
     dest = args.out or os.path.join(ws, "cheatsheet.md")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
@@ -1288,7 +1575,23 @@ def build_parser():
     s.add_argument("qid")
     s.add_argument("result", choices=["right", "wrong", "skip"])
     s.add_argument("--note")
+    s.add_argument("--tag", help="the cause of a mistake, e.g. \"substituted into a result formula\"")
     s.set_defaults(fn=cmd_answer)
+
+    s = sub.add_parser("variant")
+    s.add_argument("qid")
+    s.add_argument("--text", help="the variant you wrote (kept for the cheat sheet)")
+    s.set_defaults(fn=cmd_variant)
+
+    s = sub.add_parser("tag")
+    s.add_argument("qid")
+    s.add_argument("text", help="the cause of the mistake")
+    s.set_defaults(fn=cmd_tag)
+
+    s = sub.add_parser("page")
+    s.add_argument("file")
+    s.add_argument("page", type=int)
+    s.set_defaults(fn=cmd_page)
 
     s = sub.add_parser("done")
     s.add_argument("--chapter", type=int)

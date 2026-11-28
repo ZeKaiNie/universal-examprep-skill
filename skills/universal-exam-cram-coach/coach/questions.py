@@ -210,6 +210,7 @@ def extract_questions(sources, chapters):
 
     # solution files WITH a partner must not produce duplicate items
     items = [it for it in items if not (it["source"]["kind"] == "solution" and it["source"]["file"] in paired)]
+    items = merge_duplicates(items)
 
     assign_chapters(items, chapters)
     for i, it in enumerate(items, 1):
@@ -348,6 +349,43 @@ def grade_answer(q, given):
         return ("right" if abs(g - num) <= tol else "wrong"), _first_line(q["answer"])
     same = _PUNCT.sub("", given).lower() == value
     return ("right" if same else "unsure"), _first_line(q["answer"])
+
+
+def _same_key(text):
+    return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text or "").lower())
+
+
+def merge_duplicates(items, ratio=0.9):
+    """One item per problem: the same problem in a handout, a homework and a practice exam is
+    solved once. Later copies are dropped and listed under `also`; a missing answer is taken
+    from a copy that has one."""
+    from difflib import SequenceMatcher
+
+    kept = []
+    for it in items:
+        key = _same_key(it["question"])
+        it.setdefault("also", [])
+        twin = None
+        if len(key) >= 20:
+            for k in kept:
+                other = k["_key"]
+                if abs(len(other) - len(key)) > 0.2 * max(len(other), len(key)):
+                    continue
+                if other == key or SequenceMatcher(None, other, key).ratio() >= ratio:
+                    twin = k
+                    break
+        if twin is None:
+            it["_key"] = key
+            kept.append(it)
+            continue
+        twin["also"].append(dict(it["source"]))
+        if not twin["answer"] and it["answer"]:
+            twin["answer"], twin["answer_source"] = it["answer"], it["answer_source"]
+        if twin["source"].get("kind") != "exam" and it["source"].get("kind") == "exam":
+            twin["also_exam"] = True  # a past exam asked it too: worth knowing when time is short
+    for k in kept:
+        k.pop("_key", None)
+    return kept
 
 
 def assign_chapters(items, chapters):
