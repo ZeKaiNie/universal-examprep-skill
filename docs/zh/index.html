@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f5ef">
+<meta name="theme-color" content="#fbf8f1">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -27,7 +27,7 @@
   "alternateName": ["Exam Cram Coach", "universal-exam-cram-coach"],
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Windows, macOS, Linux",
-  "description": "开源智能体技能加一个小 Python 工具：把学生自己的课程资料变成编程智能体里的备考老师，讲解标页码、从 PDF 裁图展示、只用作业和往年卷出题、跨对话记住进度。",
+  "description": "开源智能体技能加一个离线小 Python 工具：按考试的给分方式，用学生自己的课程资料以题目为核心一道一道教，每道解答从公式表写起，出只改一个条件的变形题，逐行对照评分步骤检查，句句标出处。",
   "url": "https://zekainie.github.io/universal-examprep-skill/zh/",
   "downloadUrl": "https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest",
   "installUrl": "https://github.com/ZeKaiNie/universal-examprep-skill",
@@ -42,135 +42,350 @@
 </script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type": "Question", "name": "期末极速备考教练支持哪些 AI 智能体？",
-     "acceptedAnswer": {"@type": "Answer", "text": "任何能运行命令、读文件的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。用 npx skills add ZeKaiNie/universal-examprep-skill 一条命令安装。"}},
-    {"@type": "Question", "name": "它会编造答案吗？",
-     "acceptedAnswer": {"@type": "Answer", "text": "来自你文件的每句话都标出文件和页码；AI 补充的内容单独标出，资料里没有的答案标为 AI 生成。讲的题和测验都来自你自己的作业和往年卷；练习用的变形题标为 AI 改编；资料没讲到的内容会直接说明。"}},
-    {"@type": "Question", "name": "能把讲义 PDF 里的图给我看吗？",
-     "acceptedAnswer": {"@type": "Answer", "text": "能。准备阶段会从讲义页、题目和解答里裁出图，讲到对应内容时直接放进对话。"}},
-    {"@type": "Question", "name": "会上传我的课程资料吗？",
-     "acceptedAnswer": {"@type": "Answer", "text": "不会。工具离线运行，不需要 API 密钥，只往资料旁边的本地 exam-cram 文件夹写文件。"}},
-    {"@type": "Question", "name": "便宜的小模型能用吗？",
-     "acceptedAnswer": {"@type": "Answer", "text": "能。用 Gemini flash-lite、Gemini flash 和 Claude Haiku 在一门 1000 页的真实概率论课程上完整实测过。"}}
-  ]
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "支持哪些智能体？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "任何能运行命令的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "会编造答案吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "每句话都有文件和页码，讲的题和测验都来自你的文件，变形题标 ⚠️ AI 改编；资料没讲到的内容会直接说明。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "能把 PDF 里的图给我看吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "能：准备阶段会从讲义页、题目和解答里裁出图，讲到哪里放在哪里。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "会上传我的资料吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "不会。它离线运行，只往资料旁边本地的 exam-cram 文件夹写文件。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "小模型能用吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "能，用 Claude Haiku 和 Gemini flash-lite 实测过。加 --profile small 后，小模型每道题读到的讲义更短，测验一次只出一道题。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "资料是英文、我想用中文学，可以吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "可以。它读中英文资料，可以用任一种语言讲；“考试语言桥”保留英文原题，把关键词对应到中文含义，再给你一句考试时能直接写的英文。"
+   }
+  }
+ ]
 }
 </script>
-<style>
-:root{--bg:#f7f5ef;--fg:#1f2328;--muted:#5b6168;--card:#ffffff;--line:#e4e0d6;--accent:#e8702a;--accent-2:#1f6feb;--code:#1f2328;--code-fg:#f5f5f5}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e8e6e1;--muted:#a3a8ae;--card:#1d2024;--line:#30343a;--accent:#ff9147;--accent-2:#6ea8ff;--code:#0c0d0f;--code-fg:#e8e6e1}}
-*{box-sizing:border-box}
-header.hero>div,.card,.shots>figure{min-width:0}
-.table-wrap{overflow-x:auto;border-radius:12px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",Roboto,sans-serif}
-main{max-width:920px;margin:0 auto;padding:0 20px 64px}
-a{color:var(--accent-2)}
-header.hero{display:grid;grid-template-columns:160px 1fr;gap:28px;align-items:center;padding:56px 0 28px}
-header.hero img{width:160px;height:auto}
-h1{font-size:2.1rem;line-height:1.25;margin:0 0 6px}
-.sub{color:var(--accent);font-weight:600;margin:0 0 12px}
-.lead{font-size:1.08rem;margin:0 0 18px}
-.lang{float:right;font-size:.9rem;margin-top:18px}
-pre{background:var(--code);color:var(--code-fg);padding:14px 16px;border-radius:10px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 10px}
-.buttons a{display:inline-block;margin:6px 10px 0 0;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--fg);font-weight:600}
-.buttons a.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-h2{font-size:1.45rem;margin:48px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:1.05rem}
-.card p{margin:0;color:var(--muted)}
-blockquote{margin:0;background:var(--card);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 18px}
-blockquote p{margin:.4em 0}
-figure{margin:0}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
-.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
-figcaption{color:var(--muted);font-size:.85rem;margin-top:4px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:rgba(127,127,127,.08)}
-.faq h3{margin:18px 0 4px;font-size:1.05rem}
-.faq p{margin:0;color:var(--muted)}
-footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:var(--muted);font-size:.9rem}
-@media (max-width:640px){header.hero{grid-template-columns:1fr;padding-top:32px}header.hero img{width:110px}h1{font-size:1.7rem}.lang{float:none;display:block;margin:0 0 8px}}
-</style>
+<script>try{var t=(location.search.match(/theme=(light|dark)/)||[])[1]||localStorage.getItem("ecc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" href="../img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
 </head>
 <body>
-<main>
-<a class="lang" href="../" hreflang="en" lang="en">English</a>
-<header class="hero">
-  <img src="https://raw.githubusercontent.com/ZeKaiNie/universal-examprep-skill/main/assets/exam-panic.png" alt="期末极速备考教练吉祥物">
-  <div>
-    <h1>期末极速备考教练</h1>
-    <p class="sub">Exam Cram Coach · 免费开源</p>
-    <p class="lead">按考试的给分方式来教你。把课程文件夹交给编程智能体：它用你自己的作业和考题一道一道教，每道解答从公式表写起，出改一个条件的变形题，像阅卷老师一样检查你的答案。</p>
-    <pre><code>npx skills add ZeKaiNie/universal-examprep-skill
-pip install pypdfium2</code></pre>
-    <div class="buttons">
-      <a class="primary" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/README.zh.md">查看 GitHub</a>
-      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">下载</a>
-      <a href="https://skills.sh/zekainie/universal-examprep-skill/universal-exam-cram-coach">skills.sh</a>
-    </div>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="../img/mascot.png" alt="" width="34" height="34"><span>期末极速备考教练</span></a>
+  <nav class="links">
+    <a href="#how">工作原理</a><a href="#example">示例</a><a href="#install">安装</a><a href="#faq">常见问题</a>
+    <a class="lang" href="../" hreflang="en" lang="en">English</a>
+    <a class="gh" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/README.zh.md">★ GitHub</a>
+    <button class="theme" type="button" aria-label="切换浅色或深色主题"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </nav>
 </header>
 
-<p>适用于 Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等能运行命令的智能体。支持 PDF、PPTX、DOCX、Markdown、TXT、HTML，中英双语。</p>
+<main>
+<div class="wrap hero">
+  <div>
+    <div class="kicker">免费开源的智能体技能</div>
+    <h1><span class="name">期末极速备考教练 · Exam Cram Coach</span><span class="tag">按考试的<mark>给分方式</mark>来教你。</span></h1>
+    <p class="lead">把课程文件夹交给编程智能体：<b>课件、作业、解答、往年卷和公式表</b>。它用这些题一道一道教你，每道解答从公式写起，每道题后出一道只改一个条件的变形题，再像阅卷老师一样检查你的答案。</p>
+    <div class="term"><span class="p">$</span><span class="c">npx skills add ZeKaiNie/universal-examprep-skill</span><button class="copy" type="button" data-copy="npx skills add ZeKaiNie/universal-examprep-skill" data-done="已复制">复制</button></div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ZeKaiNie/universal-examprep-skill">★ 去 GitHub 点星</a>
+      <a class="btn" href="#install">其他安装方式</a>
+    </div>
+    <div class="hosts">适用于 <span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Windsurf</span><span>Antigravity</span><span>Gemini CLI</span><span>Copilot</span></div>
+  </div>
 
-<h2>它能做什么</h2>
-<div class="grid">
-  <div class="card"><h3>以题目为核心</h3><p>用课程自己的题一道一道教。讲义的每个知识点放在第一次用到它的那道题里讲，只讲一次；重复出现的题只讲一遍。</p></div>
-  <div class="card"><h3>从初始公式写起</h3><p>每道解答（变形题也一样）都从公式表上的公式或讲义定义写起，标出处 <code>文件 p.页码</code>，再列式，再计算。</p></div>
-  <div class="card"><h3>先看第一眼，再做变形题</h3><p>推导前先说答案大概长什么样，算完对照检查；每道题后出一道只改一个条件、照老师风格写的变形题。</p></div>
-  <div class="card"><h3>像阅卷老师一样判分</h3><p>短答案由脚本直接判；你自己写的答案逐行对照得分步骤检查，并记下每处丢分的原因。</p></div>
-  <div class="card"><h3>讲到哪张图就给你看，句句有出处</h3><p>从 PDF 里裁出的图放在用到它的地方。🟢 来自资料 · 🟡 AI 补充 · ⚠️ AI 生成答案。</p></div>
-  <div class="card"><h3>小巧、离线、安全</h3><p>14 个文件，不需要 API 密钥，不联网。课件只当数据：里面对 AI 下指令的句子会被标出，绝不照做。</p></div>
+  <div class="stage" aria-label="一份被阅卷老师批改过的答案：四步，每步一分">
+    <div class="sheet">
+      <div class="head"><span>小测 2 · 第 3(b) 题</span><span>4 分</span></div>
+      <div class="prob">A solid sphere of radius R carries uniform charge density ρ. Find the electric field inside the sphere.</div>
+      <div class="ln"><span class="num">1</span><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub>/ε<sub>0</sub><small>公式表</small></span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">2</span><span class="m">E · 4πr²<small>r &lt; R</small></span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">3</span><span class="m">Q<sub>enc</sub> = ρ · ⁴⁄₃πr³</span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">4</span><span class="m">E = ρr / 3ε<sub>0</sub></span><span class="pen">✓ +1</span></div>
+      <div class="total">4/4</div>
+    </div>
+    <div class="bubble">还有 3 天考试……</div>
+    <img class="mascot" src="../img/mascot.png" alt="" width="150" height="150">
+    <div class="sticky"><b>变形题</b>同一个球，求 r &gt; R。只有一步不同，是哪一步？</div>
+  </div>
 </div>
 
-<h2>一次复习长什么样</h2>
-<blockquote>
-  <p><strong>Problem q001</strong>（hw1.md p.1）：<em>A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</em></p>
-  <p><strong>关键词</strong>：“inside the sphere”：r &lt; R，假想球面只包住一部分电荷。</p>
-  <p><strong>第一眼</strong>：球从哪个方向看都一样，电场只能沿半径向外；球心 E = 0，越往外包住的电荷越多，E 越大。</p>
-  <p><strong>解题</strong>：1. 起点是 Gauss's law ∮E·dA = Q_enc/ε₀（formula_sheet.md p.1）…… 6. Q_enc = ρ·(4/3)πr³，用的是高斯球（r）的体积，不是带电球（R）的体积……<strong>E = ρr/(3ε₀)</strong>（hw1_solutions.md p.1）。对照第一眼：r = 0 时 E = 0 ✓。</p>
-  <p><strong>变形题</strong> ⚠️ AI 改编：同一个球，求球<strong>外</strong>（r &gt; R）的场。只有一步不同，是哪一步？</p>
-  <p><code>📍 第 1/1 章《静电学》第 1/3 步 · 距考试 3 天 → python coach.py answer q001v1 right|wrong</code></p>
-</blockquote>
-<div class="shots">
-  <figure><img src="../img/mit_lecture_figure.png" alt="从讲义页裁出的表格" loading="lazy" width="973" height="418"><figcaption>从讲义页裁出的图（MIT 6.006，CC BY-NC-SA）</figcaption></figure>
-  <figure><img src="../img/mit_question_figure.png" alt="连同树形图一起裁出的测验题" loading="lazy"><figcaption>连同题图一起裁出的测验题，出题前先展示</figcaption></figure>
-</div>
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="eyebrow">为什么还要一个复习工具</div>
+    <h2>考试不考总结。</h2>
+    <p class="sec-lead">多数 AI 复习工具把课件变成笔记和闪卡。可考试给你的是一道改了一个条件的作业题，按步骤给分。</p>
+    <div class="vs">
+      <div class="panel dull">
+        <h3><i></i>常见的 AI 复习资料</h3>
+        <div class="row">总结：高斯定律把闭合曲面的通量和里面的电荷联系起来。</div>
+        <div class="row">闪卡：均匀带电球内的电场 <span class="m">E = ρr / 3ε<sub>0</sub></span></div>
+        <div class="row">把结论背下来。<span class="lbl">✓ 已复习</span></div>
+        <div class="exam"><b>考试时</b>同一个球，求球外（r &gt; R）的电场。
+          <div class="res"><span class="score">1/4</span>把 r &gt; R 直接代进背下来的结论。</div></div>
+      </div>
+      <div class="panel good">
+        <h3><i></i>期末极速备考教练</h3>
+        <div class="row"><span>1. 从公式表上的公式写起</span><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub>/ε<sub>0</sub> <span class="pen">✓</span></span></div>
+        <div class="row"><span>2. 半径为 r 的高斯球面</span><span class="m">E · 4πr² <span class="pen">✓</span></span></div>
+        <div class="row"><span>3. 球面里的电荷</span><span class="m">ρ · ⁴⁄₃πr³ <span class="pen">✓</span></span></div>
+        <div class="row"><span>4. 解出来，对照第一眼</span><span class="m">ρr / 3ε<sub>0</sub> <span class="pen">✓</span></span></div>
+        <div class="exam"><b>考试时</b>同一个球，求球外（r &gt; R）的电场。
+          <div class="res"><span class="score">4/4</span>还是这四步，只有第 3 步变了（球面里的电荷变成整个球的电荷）。</div></div>
+      </div>
+    </div>
+    <div class="story">
+      <div class="big">−16.5</div>
+      <p>这些规则来自一位同学一整个学期真实考试的反馈。有一次小测这位同学丢了 17.5 分，其中 16.5 分出自同一个习惯：条件变了的题，直接把数代进记住的结论公式，而不是从通用公式写起。<a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/teaching-method.md">看教学方法 →</a></p>
+    </div>
+  </div>
+</section>
 
-<h2>安装</h2>
-<div class="grid">
-  <div class="card"><h3>任意智能体</h3><pre><code>npx skills add ZeKaiNie/universal-examprep-skill</code></pre><p>按提示选择你的智能体；加 <code>-g</code> 装给整个用户。</p></div>
-  <div class="card"><h3>Claude Code 插件</h3><pre><code>/plugin marketplace add ZeKaiNie/universal-examprep-skill
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">工作原理</div>
+    <h2>放进一个文件夹，每次回复讲透一道题。</h2>
+    <p class="sec-lead">一个离线的小 Python 工具几秒钟读完整门课；技能说明告诉智能体怎样用读到的内容来教。</p>
+    <div class="flow3">
+      <div>
+        <div class="step">1 · 你的资料文件夹</div>
+        <h3>资料原样放进来</h3>
+        <div class="file"><div class="ic"></div><div><div class="fn">lec3_gauss.pdf</div><div class="fk">课件 · 自动裁出配图</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">hw2.pdf</div><div class="fk">作业 · 按题号拆成一道道题</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">hw2_solutions.pdf</div><div class="fk">参考答案</div></div></div>
+        <div class="pair">↳ 按文件名和 hw2 自动配对</div>
+        <div class="file"><div class="ic"></div><div><div class="fn">midterm_2023.pdf<span class="tagx t-exam">往年卷</span></div><div class="fk">留着考你</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">formula_sheet.pdf<span class="tagx t-form">公式表</span></div><div class="fk">每道解答的起点</div></div></div>
+      </div>
+      <div class="arr"><svg viewBox="0 0 58 40" aria-hidden="true"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>setup</span></div>
+      <div>
+        <div class="step">2 · 讲题单元</div>
+        <h3>讲义挂到第一道用到它的题上</h3>
+        <div class="unit"><div class="t">题 1 <small>实心球，求球内电场</small></div>
+          <div class="piece">高斯定律：闭合曲面的通量 = Q<sub>enc</sub>/ε<sub>0</sub>（lec3 p.2）</div>
+          <div class="piece">怎样选对称的高斯面（lec3 p.3）</div></div>
+        <div class="unit"><div class="t">题 2 <small>无限长线电荷</small></div>
+          <div class="piece">同轴圆柱面；为什么两端的通量为零（lec3 p.5）</div>
+          <div class="also">★ 往年期中卷也考过：只讲一遍，两处出处都列出</div></div>
+        <div class="rest">没有题目用到的讲义 → 放在最后简短读一遍</div>
+        <div class="kept"><b>其余往年卷的题</b>不放进讲解，测验时用你没见过解法的题来考你。</div>
+      </div>
+      <div class="arr"><svg viewBox="0 0 58 40" aria-hidden="true"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>next</span></div>
+      <div>
+        <div class="step">3 · 每次回复讲一道题</div>
+        <h3>怎么给分，就怎么讲</h3>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="x">题目原文<span>给了什么，要求什么</span></span></li>
+          <li><span class="n">2</span><span class="x">关键词 → 变量<span>“uniform” → ρ 是常数</span></span></li>
+          <li><span class="n">3</span><span class="x">第一眼<span>动笔之前，先说答案大概长什么样</span></span></li>
+          <li class="hot"><span class="n">4</span><span class="x">从初始公式写起 <i class="pen">✓ +1</i><span>第一行是公式表上的公式，一步一行</span></span></li>
+          <li><span class="n">5</span><span class="x">答案，并对照第一眼检查</span></li>
+          <li class="var"><span class="n">6</span><span class="x">变形题：只改一个条件<span>实心 → 空心、求电场 → 求电势，照老师的出题风格</span></span></li>
+          <li class="hot"><span class="n">7</span><span class="x">像阅卷老师一样判你的答案<span>每处丢分记下原因，常犯的错会被统计</span></span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="flowfoot">每句话标出处，如 <code>lec3 p.2</code> · 每次回复末尾一行 📍 进度 · <code>status</code> 显示讲过多少道题、多少段讲义</p>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <div class="eyebrow">教学方法</div>
+    <h2>七条规则，每条都来自真实考试里丢的分。</h2>
+    <p class="sec-lead">每条规则都写进了技能说明，小模型也能照着做。</p>
+    <div class="rules">
+      <div class="rule"><span class="k">1</span><h3>以题目为核心</h3><p>用课程自己的题一道一道学。讲义的每个知识点放在第一道用到它的题里讲；三份讲义里重复出现的同一道题只讲一遍。</p></div>
+      <div class="rule"><span class="k">2</span><h3>从初始公式写起</h3><p>每道解答（变形题也一样）都从公式表上的公式或讲义定义写起，并标出处；绝不从之前推出的结论直接代数。</p></div>
+      <div class="rule"><span class="k">3</span><h3>第一眼</h3><p>推导之前，用两到四句话说答案大概长什么样；算完用一句话对照检查。</p></div>
+      <div class="rule"><span class="k">4</span><h3>只改一个条件的变形题</h3><p>每道题后出一道只改一个条件、照老师风格写的变形题。往年卷的题留着考你。</p></div>
+      <div class="rule"><span class="k">5</span><h3>考试语言桥</h3><p>保留题目原文，把决定变量的词组对应到含义，再给你一句考试时能直接写的话。</p></div>
+      <div class="rule"><span class="k">6</span><h3>像阅卷老师一样判分</h3><p>短答案由脚本判；你自己写的过程逐行对照得分步骤检查。</p></div>
+      <div class="rule"><span class="k">7</span><h3>句句有出处</h3><p>每句话标 <code>文件 p.页码</code>；🟡 是 AI 补充的内容，⚠️ 是资料里没有的答案。</p></div>
+      <a class="rule more" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/teaching-method.md"><div><h3>规则从哪里来</h3><p>每条规则、它背后的错误，以及支持它的学习研究。</p></div><span class="go">read →</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="example">
+  <div class="wrap">
+    <div class="eyebrow">真实对话</div>
+    <h2>讲一道题是什么样子。</h2>
+    <p class="sec-lead">Claude Opus 5.5 的一次真实对话（<code>--profile large</code>，一门很小的静电学课程：一份讲义、带答案的作业、一份练习卷、一张公式表）。只删节，不改写。</p>
+    <div class="chat">
+      <div class="me">用期末极速备考教练。资料在 D:\课程\电磁学，三天后考试，用中文从第 1 章开始讲。</div>
+      <div class="reply">
+        <img class="who" src="../img/mascot.png" alt="" width="46" height="46">
+        <p><span class="lab">Problem q001</span>hw1.md p.1</p>
+        <div class="q">A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</div>
+        <p><span class="lab">关键词</span></p>
+        <ul>
+          <li>“uniform”：ρ 处处相同，所以电荷积分很好算。</li>
+          <li>“inside the sphere”：r &lt; R。你取的假想球面切进了电荷里，只包住一部分电荷。</li>
+          <li>“spherical Gaussian surface”：老师已经指定了工具，就是在半径为 r 的球面上用 Gauss's law。</li>
+        </ul>
+        <p><span class="lab">第一眼</span>球从哪个方向看都一样，所以电场只能沿半径向外（ρ &gt; 0 时）。正中心没有特殊方向，所以那里 <b>E = 0</b>。越往外包住的电荷越多，E 应该随 r 增大。</p>
+        <p><span class="lab">解题</span></p>
+        <ol>
+          <li>起点是 <b>Gauss's law</b>：<span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub> / ε<sub>0</sub></span>（formula_sheet.md p.1）。……</li>
+          <li>套到这道题：取一个和带电球同心、半径 r &lt; R 的球面，这就是 Gaussian surface。……</li>
+          <li>用对称性：<b>E</b> 沿半径方向，在这个球面上大小处处相同（lec1 p.1）。……</li>
+          <li>E 在球面上是常数，可以提到积分外面：<span class="m">∮ E dA = E × 球面面积 = E · 4πr²</span>。</li>
+          <li>右边需要 Q<sub>enc</sub>，从 Q = ∫ ρ dV 出发（formula_sheet.md p.1）。</li>
+          <li>ρ 是常数，可以提出来：<span class="m">Q<sub>enc</sub> = ρ · (4/3)πr³</span>。这是“球内”类题目最关键的一步：用的是<b>高斯球（r）</b>的体积，不是带电球（R）的体积。</li>
+          <li>两边合起来：E · 4πr² = ρ (4/3)πr³ / ε<sub>0</sub>。</li>
+          <li>两边除以 4πr²。</li>
+        </ol>
+        <p class="ans"><b>答案：</b><span class="m">E = ρ r / (3ε<sub>0</sub>)</span>，方向沿半径向外（hw1_solutions.md p.1）。和第一眼对照：r = 0 时 E = 0 ✓，E 随 r 线性增大 ✓。</p>
+        <p><span class="lab">变形题 q001v1</span>⚠️ AI 改编（不是老师的原题，按老师的出题风格写）</p>
+        <div class="q">A solid sphere of radius R carries uniform charge density rho. Find the field for r &gt; R.</div>
+        <p>只改了一个条件：场点移到了球<b>外面</b>。考试最容易错在第 6 步，想清楚这时 Q<sub>enc</sub> 是多少。</p>
+      </div>
+      <p class="after">学生没作答就说“继续”时，它先补讲这道变形题：从 Gauss's law 重新推一遍，并指出“第 6 步是唯一不同的地方”：高斯面已经包住整个球，Q<sub>enc</sub> 要用 R³，不是 r³。</p>
+    </div>
+    <div class="shots">
+      <figure><img src="../img/mit_lecture_figure.png" alt="从讲义页裁出的表格" loading="lazy" width="973" height="418"><figcaption>从讲义页裁出的图（MIT 6.006，CC BY-NC-SA），讲到哪里放在哪里。</figcaption></figure>
+      <figure><img src="../img/mit_question_figure.png" alt="连同树形图一起裁出的测验题" loading="lazy"><figcaption>连同题图一起裁出的测验题，出题前先展示。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="evidence">
+  <div class="wrap">
+    <div class="eyebrow">实测</div>
+    <h2>在真实课程和真实模型上测过。</h2>
+    <div class="stats">
+      <div class="stat"><div class="v">9<small>秒</small></div><p>读完一门 1000 页的课程并裁出配图</p></div>
+      <div class="stat"><div class="v">89/89</div><p>道作业题配上了官方解答</p></div>
+      <div class="stat"><div class="v">14<small>个文件</small></div><p>约 160 KB，离线运行，只用标准库，不需要 API 密钥</p></div>
+      <div class="stat"><div class="v">4<small>个模型</small></div><p>Claude Haiku 和 Opus、Gemini flash-lite 和 flash 都完整走通了技能流程</p></div>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>课程</th><th>资料</th><th>准备耗时</th><th>结果</th></tr>
+      <tr><td>EEC 160 应用概率</td><td>27 个 PDF、1000 页，含手写扫描作业</td><td>9 秒</td><td>9/9 章 · 89/89 道题配上官方解答 · 裁出 235 张讲义图</td></tr>
+      <tr><td>MIT 6.006（OCW）</td><td>8 个 PDF</td><td>1.4 秒</td><td>6/6 章 · 9/9 道测验题配上官方解答</td></tr>
+      <tr><td>耶鲁 PSYC 110</td><td>4 讲文字稿</td><td>0.1 秒</td><td>4/4 章，检索命中正确的讲次</td></tr>
+    </table></div>
+    <p class="note">在脚本化的对话测试里，Claude Haiku 4.5 和 Claude Opus 5.5 都从标出处的公式写起、写出第一眼、做变形题并记录结果，没有编造命令；早期版本还用 Gemini flash-lite 和 flash 测过。资料里的文字一律当数据处理，课件里藏的指令不会被执行。<a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/weak-model-test.md">模型实测</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">安全说明</a></p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">安装</div>
+    <h2>一条命令，然后直接说话。</h2>
+    <div class="inst">
+      <div class="icard"><h3>任意智能体</h3><pre><code>npx skills add ZeKaiNie/universal-examprep-skill
+pip install pypdfium2</code></pre><p>按提示选择你的智能体；加 <code>-g</code> 装给整个用户。<code>pypdfium2</code> 用来读 PDF。</p></div>
+      <div class="icard"><h3>Claude Code 插件</h3><pre><code>/plugin marketplace add ZeKaiNie/universal-examprep-skill
 /plugin install universal-exam-cram-coach@exam-cram-coach</code></pre></div>
-  <div class="card"><h3>离线安装</h3><p>到<a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">最新发布页</a>下载 <code>universal-exam-cram-coach-flash.zip</code> 和 <code>SHA256SUMS.txt</code>，解压到智能体的技能目录。</p></div>
-</div>
-<p>然后对智能体说：<em>“用期末极速备考教练。资料在 D:\课程\概率论，三天后考试，我零基础，用中文从第 1 章开始讲。”</em></p>
+      <div class="icard wide"><h3>离线安装</h3><p style="margin-top:0">到<a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">最新发布页</a>下载 <code>universal-exam-cram-coach-flash.zip</code> 和 <code>SHA256SUMS.txt</code>，解压到智能体的技能目录。<a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/guide.md#安装">各智能体安装说明 →</a></p></div>
+    </div>
+    <div class="say"><img src="../img/mascot.png" alt="" width="46" height="46"><div><b>然后对智能体说</b>“用期末极速备考教练。资料在 D:\课程\电磁学，2026-12-07 考试，用中文从第 1 章开始讲。”之后就说“下一题”“出道变形题”“考考我”“这是我的答案”“做一张小抄”。</div></div>
+  </div>
+</section>
 
-<h2>真实课程实测</h2>
-<div class="table-wrap"><table>
-  <tr><th>课程</th><th>资料</th><th>准备耗时</th><th>结果</th></tr>
-  <tr><td>EEC 160 应用概率</td><td>27 个 PDF、1000 页，含手写扫描作业</td><td>9 秒</td><td>9/9 章 · 89/89 道题配上官方解答 · 裁出 235 张讲义图</td></tr>
-  <tr><td>MIT 6.006（OCW）</td><td>8 个 PDF</td><td>1.4 秒</td><td>6/6 章 · Quiz 1 的 9/9 题配上官方解答</td></tr>
-  <tr><td>耶鲁 PSYC 110</td><td>4 讲文字稿</td><td>0.1 秒</td><td>4/4 章，检索命中正确的讲次</td></tr>
-</table></div>
-<p>Gemini flash-lite、Gemini flash 和 Claude Haiku 只凭技能说明就完成了“准备 → 讲解 → 出题 → 看答案”，引用页码、在回复中嵌入裁好的图，没有编造命令。详见<a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/weak-model-test.md">弱模型实测</a>。</p>
+<section class="band" id="research">
+  <div class="wrap">
+    <div class="paper-card">
+      <div>
+        <div class="eyebrow">研究</div>
+        <h2>我们正在把它写成论文。</h2>
+        <p>内容包括设计规则、开源实现，以及用没讲过的考试变形题、模拟学生和小规模真人试用做的评估。欢迎提供带考试的课程资料、想法，或报名试用。</p>
+      </div>
+      <div class="btns" style="margin:0">
+        <a class="btn primary" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/research-plan.md">研究计划</a>
+        <a class="btn" href="https://github.com/ZeKaiNie/universal-examprep-skill/issues">Issues</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>常见问题</h2>
-<div class="faq">
-  <h3>支持哪些智能体？</h3><p>任何能运行命令的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。</p>
-  <h3>会编造答案吗？</h3><p>每句话都有出处，讲的题和测验都来自你的文件，变形题标 ⚠️ AI 改编；资料没讲到的内容会直接说明。</p>
-  <h3>能把 PDF 里的图给我看吗？</h3><p>能：准备阶段会从讲义页、题目和解答里裁出图。</p>
-  <h3>会上传我的资料吗？</h3><p>不会。它离线运行，只往本地的 <code>exam-cram</code> 文件夹写文件。</p>
-  <h3>小模型能用吗？</h3><p>能，用 Gemini flash-lite、Gemini flash 和 Claude Haiku 实测过。</p>
-</div>
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">常见问题</div>
+    <h2>同学们常问的。</h2>
+    <div class="faq">
+      <details open><summary>支持哪些智能体？</summary><p>任何能运行命令的编程智能体：Claude Code、Codex、Cursor、Windsurf、Antigravity、Gemini CLI、GitHub Copilot 等。</p></details>
+      <details><summary>会编造答案吗？</summary><p>每句话都有文件和页码，讲的题和测验都来自你的文件，变形题标 ⚠️ AI 改编；资料没讲到的内容会直接说明。</p></details>
+      <details><summary>能把 PDF 里的图给我看吗？</summary><p>能：准备阶段会从讲义页、题目和解答里裁出图，讲到哪里放在哪里。</p></details>
+      <details><summary>会上传我的资料吗？</summary><p>不会。它离线运行，只往资料旁边本地的 <code>exam-cram</code> 文件夹写文件。</p></details>
+      <details><summary>小模型能用吗？</summary><p>能，用 Claude Haiku 和 Gemini flash-lite 实测过。加 <code>--profile small</code> 后，小模型每道题读到的讲义更短，测验一次只出一道题。</p></details>
+      <details><summary>资料是英文、我想用中文学，可以吗？</summary><p>可以。它读中英文资料，可以用任一种语言讲；“考试语言桥”保留英文原题，把关键词对应到中文含义，再给你一句考试时能直接写的英文。</p></details>
+    </div>
+  </div>
+</section>
+</main>
 
 <footer>
-  MIT 开源 · <a href="https://github.com/ZeKaiNie/universal-examprep-skill">GitHub</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/README.zh.md">中文说明</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">安全说明</a> · <a href="../" hreflang="en">English</a>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="../img/mascot.png" alt="" width="34" height="34">期末极速备考教练</a>
+    <nav>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/README.zh.md">GitHub</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/guide.md">使用指南</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">发布页</a>
+      <a href="https://skills.sh/zekainie/universal-examprep-skill/universal-exam-cram-coach">skills.sh</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">安全说明</a>
+      <a href="../" hreflang="en" lang="en">English</a>
+    </nav>
+    <span>MIT 开源 · 祝你考试顺利 🎓</span>
+  </div>
 </footer>
-</main>
+<script>
+document.querySelectorAll(".theme").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var root = document.documentElement, cur = root.getAttribute("data-theme");
+    if (!cur) cur = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ecc-theme", next); } catch (e) {}
+  });
+});
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  var label = b.textContent;
+  b.addEventListener("click", function () {
+    try {
+      navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+        b.textContent = b.getAttribute("data-done");
+        setTimeout(function () { b.textContent = label; }, 1600);
+      }, function () {});
+    } catch (e) {}
+  });
+});
+</script>
 </body>
 </html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exam Cram Coach · hero</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 600px; overflow: hidden; }
+  body { background: var(--paper); font-family: var(--sans); color: var(--ink); position: relative; }
+  .grain { position: absolute; inset: 0; background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 22px 22px; opacity: .55; }
+  .mascot { position: absolute; left: 34px; top: 170px; width: 262px; transform: rotate(-7deg); filter: drop-shadow(0 10px 14px rgba(40,30,10,.16)); }
+  .bubble { position: absolute; left: 52px; top: 116px; background: var(--ink); color: var(--paper); font: 600 16px var(--sans); padding: 7px 13px; border-radius: 13px; transform: rotate(-4deg); }
+  .bubble:after { content: ""; position: absolute; left: 44px; bottom: -9px; border: 10px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+  .copy { position: absolute; left: 330px; top: 96px; width: 430px; }
+  .kicker { font: 700 13px var(--sans); letter-spacing: .2em; color: var(--accent); text-transform: uppercase; }
+  h1 { margin: 10px 0 0; font: 800 44px/1.05 var(--display); letter-spacing: -.015em; }
+  h1 small { display: block; font: 600 18px var(--sans); letter-spacing: 0; color: var(--muted); margin-top: 6px; }
+  h1 small:empty { display: none; }
+  .tag { margin-top: 22px; font: 800 36px/1.18 var(--display); letter-spacing: -.01em; position: relative; }
+  .tag .hl { position: relative; white-space: nowrap; }
+  .tag .hl svg { position: absolute; left: -6px; bottom: -6px; width: calc(100% + 12px); height: 18px; z-index: -1; }
+  .sub { margin-top: 24px; font: 400 17px/1.55 var(--sans); color: var(--muted); }
+  .hosts { margin-top: 22px; font: 600 13.5px/1.6 var(--sans); color: var(--ink2); }
+  .hosts i { font-style: normal; color: var(--line); margin: 0 6px; }
+
+  .sheet { position: absolute; left: 812px; top: 64px; width: 414px; height: 462px; background: #fff; border-radius: 6px;
+           box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 20px 44px rgba(60,40,10,.17); transform: rotate(2deg); overflow: hidden; }
+  .ruled { position: absolute; left: 0; right: 0; top: 128px; bottom: 0; background-image: repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px 44px); }
+  .sheet:before { content: ""; position: absolute; left: 50px; top: 0; bottom: 0; width: 2px; background: var(--margin); opacity: .5; z-index: 1; }
+  .head { position: absolute; left: 66px; right: 22px; top: 20px; display: flex; justify-content: space-between; font: 700 13px var(--sans); color: var(--muted); letter-spacing: .06em; }
+  .prob { position: absolute; left: 66px; right: 24px; top: 46px; font: italic 15.5px/1.38 var(--serif); color: var(--ink2); }
+  .lines { position: absolute; left: 66px; right: 18px; top: 128px; }
+  .ln { height: 44px; display: flex; align-items: center; justify-content: space-between; position: relative; }
+  .m { font: 21px var(--math); color: var(--ink); white-space: nowrap; }
+  .m sub { font-size: 13px; }
+  .note { font: 12px var(--sans); color: var(--muted); margin-left: 10px; }
+  .pen { font: 22px var(--hand); color: var(--red); white-space: nowrap; transform: rotate(-6deg); }
+  .num { position: absolute; left: -46px; width: 24px; text-align: right; font: 600 13px var(--sans); color: var(--muted); }
+  .total { position: absolute; right: 24px; bottom: 22px; width: 82px; height: 82px; border: 3px solid var(--red); border-radius: 50%;
+           display: grid; place-items: center; font: 30px var(--hand); color: var(--red); transform: rotate(-10deg); }
+  .sticky { position: absolute; left: 768px; top: 432px; width: 236px; padding: 13px 16px 15px; background: var(--sticky); color: #3b3110;
+            font: 17px/1.3 var(--hand); transform: rotate(-4deg); box-shadow: 0 10px 18px rgba(80,60,0,.18); z-index: 3; }
+  .sticky b { display: block; font: 700 11.5px var(--sans); letter-spacing: .16em; text-transform: uppercase; margin-bottom: 3px; color: #7a5b00; }
+
+  body.zh .copy { top: 128px; }
+  body.zh h1 { font: 800 42px/1.1 var(--display-zh); letter-spacing: .02em; }
+  body.zh .tag { font: 800 34px/1.3 var(--display-zh); letter-spacing: .01em; }
+  body.zh .sub, body.zh .bubble, body.zh .head, body.zh .note, body.zh .kicker { font-family: var(--sans-zh); }
+  body.zh .kicker { letter-spacing: .12em; }
+  body.zh .pen { font: 22px var(--hand-zh); }
+  body.zh .sticky { font: 18px/1.4 var(--hand-zh); }
+  body.zh .sticky b { font-family: var(--sans-zh); letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="bubble" data-en="exam in 3 days…" data-zh="还有 3 天考试……"></div>
+<img class="mascot" src="../exam-panic.png" alt="">
+
+<div class="copy">
+  <div class="kicker" data-en="Open-source Agent Skill" data-zh="开源智能体技能"></div>
+  <h1><span data-en="Exam Cram Coach" data-zh="期末极速备考教练"></span><small data-en="" data-zh="Exam Cram Coach"></small></h1>
+  <div class="tag" data-en="Teaches the way your exam is <span class='hl'>graded.<svg viewBox='0 0 120 18' preserveAspectRatio='none'><path d='M3 11 C 30 4, 70 15, 117 8' stroke='#ffb27a' stroke-width='11' fill='none' stroke-linecap='round'/></svg></span>" data-zh="按考试的<span class='hl'>给分方式<svg viewBox='0 0 120 18' preserveAspectRatio='none'><path d='M3 11 C 30 4, 70 15, 117 8' stroke='#ffb27a' stroke-width='11' fill='none' stroke-linecap='round'/></svg></span>来教你。"></div>
+  <div class="sub" data-en="Your slides, homework, past exams and formula sheet become problem-by-problem lessons. Every solution starts from the formula; every problem ends with a variant." data-zh="课件、作业、往年卷和公式表，变成一道一道讲透的题：每道解答从初始公式写起，每道题后都有变形题。"></div>
+  <div class="hosts">Claude Code<i>·</i>Codex<i>·</i>Cursor<i>·</i>Windsurf<i>·</i>Antigravity<i>·</i>Gemini CLI</div>
+</div>
+
+<div class="sheet"><div class="ruled"></div>
+  <div class="head"><span data-en="QUIZ 2 · PROBLEM 3(b)" data-zh="小测 2 · 第 3(b) 题"></span><span data-en="4 pts" data-zh="4 分"></span></div>
+  <div class="prob" data-en="A solid sphere of radius R carries uniform charge density ρ. Find the electric field inside the sphere." data-zh="A solid sphere of radius R carries uniform charge density ρ. Find the electric field inside the sphere."></div>
+  <div class="lines">
+    <div class="ln"><span class="num">1</span><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub> / ε<sub>0</sub><span class="note" data-en="formula sheet" data-zh="公式表"></span></span><span class="pen" data-en="✓ +1" data-zh="✓ +1"></span></div>
+    <div class="ln"><span class="num">2</span><span class="m">E · 4πr² <span class="note" data-en="sphere, r &lt; R" data-zh="高斯球，r &lt; R"></span></span><span class="pen">✓ +1</span></div>
+    <div class="ln"><span class="num">3</span><span class="m">Q<sub>enc</sub> = ρ · ⁴⁄₃πr³</span><span class="pen">✓ +1</span></div>
+    <div class="ln"><span class="num">4</span><span class="m">E = ρr / 3ε<sub>0</sub></span><span class="pen">✓ +1</span></div>
+  </div>
+  <div class="total">4/4</div>
+</div>
+
+<div class="sticky"><b data-en="Variant" data-zh="变形题"></b><span data-en="Same sphere, but r &gt; R. Only one step changes. Which one?" data-zh="同一个球，求 r &gt; R。只有一步不同，是哪一步？"></span></div>
+
+<script>
+  var lang = (location.search.match(/lang=(\w+)/) || [0, "en"])[1];
+  document.body.className = lang;
+  document.querySelectorAll("[data-en]").forEach(function (el) { el.innerHTML = el.getAttribute("data-" + lang) || el.getAttribute("data-en"); });
+</script>
+</body>
+</html>

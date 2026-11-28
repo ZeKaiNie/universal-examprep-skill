@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="assets/exam-panic.png" width="160" alt="Exam Cram Coach" />
+<img src="assets/hero-en.png" width="100%" alt="Exam Cram Coach teaches the way your exam is graded: an exam answer marked +1 for each step, starting from the formula sheet, and a variant on a sticky note." />
 
 # Exam Cram Coach
-
-**Teaches the way your exam is graded.**
 
 An open-source tutoring skill for Claude Code, Codex, Cursor, Windsurf, Antigravity and Gemini CLI. Give it your slides, homework, solutions, past exams and formula sheet; it teaches you through those problems, one at a time.
 
@@ -41,6 +39,10 @@ Most AI study tools summarize your lectures into notes and flashcards. Your exam
 | **Every fact cited** | `file p.N` on each fact, 🟡 for what the AI added, ⚠️ for any answer your materials do not contain. |
 
 These rules come from one student's feedback over a semester of real exams. In one quiz the student lost 17.5 points, and 16.5 of them came from one habit: on a problem with a changed condition, they plugged numbers into a remembered result formula instead of starting from the general formula. [The teaching method](docs/teaching-method.en.md) explains each rule, where it came from, and the learning research behind it.
+
+## How it works
+
+<img src="assets/how-it-works-en.png" width="100%" alt="How it works. 1, your folder: slides, homework with solutions, past exams and the formula sheet go in as they are. 2, problem units: setup attaches each lecture piece to the first problem that uses it, solves duplicates once and keeps other past-exam problems for the quiz. 3, one problem per reply: the problem, key phrases, first look, the solution from the starting formula, the answer, a one-condition variant, and your answer graded like the grader." />
 
 ## What one problem looks like
 

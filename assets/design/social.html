@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exam Cram Coach · social preview</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  /* 1280×640: GitHub social preview and og:image. Shown small, so few words and large type. */
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body { background: var(--paper); font-family: var(--sans); color: var(--ink); position: relative; }
+  .grain { position: absolute; inset: 0; background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 22px 22px; opacity: .55; }
+  .band { position: absolute; left: 0; right: 0; top: 0; height: 10px; background: var(--accent); }
+  .mascot { position: absolute; left: 44px; top: 200px; width: 250px; transform: rotate(-7deg); filter: drop-shadow(0 10px 14px rgba(40,30,10,.16)); }
+  .bubble { position: absolute; left: 62px; top: 142px; background: var(--ink); color: var(--paper); font: 600 18px var(--sans); padding: 8px 15px; border-radius: 14px; transform: rotate(-4deg); }
+  .bubble:after { content: ""; position: absolute; left: 46px; bottom: -10px; border: 11px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+
+  .copy { position: absolute; left: 330px; top: 92px; width: 500px; }
+  .kicker { font: 700 14px var(--sans); letter-spacing: .2em; color: var(--accent); text-transform: uppercase; }
+  h1 { margin: 12px 0 0; font: 800 58px/1 var(--display); letter-spacing: -.02em; }
+  .zh-name { margin-top: 10px; font: 700 28px var(--display-zh); color: var(--accent); letter-spacing: .06em; }
+  .tag { margin-top: 34px; font: 800 38px/1.15 var(--display); letter-spacing: -.01em; position: relative; }
+  .hl { position: relative; white-space: nowrap; }
+  .hl svg { position: absolute; left: -6px; bottom: -6px; width: calc(100% + 12px); height: 18px; z-index: -1; }
+  .tag-zh { margin-top: 12px; font: 600 24px var(--sans-zh); color: var(--ink2); letter-spacing: .04em; }
+  .hosts { margin-top: 30px; font: 600 15px var(--sans); color: var(--muted); }
+  .hosts i { font-style: normal; color: var(--line); margin: 0 6px; }
+
+  .sheet { position: absolute; left: 878px; top: 92px; width: 350px; height: 430px; background: #fff; border-radius: 6px;
+           box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 20px 44px rgba(60,40,10,.17); transform: rotate(3deg); overflow: hidden; }
+  .sheet:before { content: ""; position: absolute; left: 44px; top: 0; bottom: 0; width: 2px; background: var(--margin); opacity: .5; z-index: 1; }
+  .ruled { position: absolute; left: 0; right: 0; top: 118px; bottom: 0; background-image: repeating-linear-gradient(to bottom, var(--rule) 0 1px, transparent 1px 48px); }
+  .head { position: absolute; left: 60px; right: 20px; top: 20px; display: flex; justify-content: space-between; font: 700 13px var(--sans); color: var(--muted); letter-spacing: .06em; }
+  .prob { position: absolute; left: 60px; right: 22px; top: 46px; font: italic 15px/1.38 var(--serif); color: var(--ink2); }
+  .lines { position: absolute; left: 60px; right: 16px; top: 118px; }
+  .ln { height: 48px; display: flex; align-items: center; justify-content: space-between; }
+  .m { font: 21px var(--math); white-space: nowrap; }
+  .m sub { font-size: 13px; }
+  .pen { font: 24px var(--hand); color: var(--red); transform: rotate(-6deg); white-space: nowrap; }
+  .total { position: absolute; right: 22px; bottom: 22px; width: 80px; height: 80px; border: 3px solid var(--red); border-radius: 50%;
+           display: grid; place-items: center; font: 30px var(--hand); color: var(--red); transform: rotate(-10deg); }
+
+  .url { position: absolute; left: 330px; bottom: 50px; font: 600 17px var(--sans); color: var(--ink2); }
+  .url b { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="band"></div>
+<div class="bubble">exam in 3 days…</div>
+<img class="mascot" src="../exam-panic.png" alt="">
+
+<div class="copy">
+  <div class="kicker">Open-source Agent Skill</div>
+  <h1>Exam Cram Coach</h1>
+  <div class="zh-name">期末极速备考教练</div>
+  <div class="tag">Teaches the way your exam is <span class="hl">graded.<svg viewBox="0 0 120 18" preserveAspectRatio="none"><path d="M3 11 C 30 4, 70 15, 117 8" stroke="#ffb27a" stroke-width="11" fill="none" stroke-linecap="round"/></svg></span></div>
+  <div class="tag-zh">按考试的给分方式来教你</div>
+  <div class="hosts">Claude Code<i>·</i>Codex<i>·</i>Cursor<i>·</i>Windsurf<i>·</i>Antigravity<i>·</i>Gemini CLI</div>
+</div>
+<div class="url">github.com/<b>ZeKaiNie/universal-examprep-skill</b></div>
+
+<div class="sheet"><div class="ruled"></div>
+  <div class="head"><span>QUIZ 2 · PROBLEM 3(b)</span><span>4 pts</span></div>
+  <div class="prob">A solid sphere of radius R carries uniform charge density ρ. Find E inside.</div>
+  <div class="lines">
+    <div class="ln"><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub>/ε<sub>0</sub></span><span class="pen">✓ +1</span></div>
+    <div class="ln"><span class="m">E · 4πr²</span><span class="pen">✓ +1</span></div>
+    <div class="ln"><span class="m">Q<sub>enc</sub> = ρ · ⁴⁄₃πr³</span><span class="pen">✓ +1</span></div>
+    <div class="ln"><span class="m">E = ρr / 3ε<sub>0</sub></span><span class="pen">✓ +1</span></div>
+  </div>
+  <div class="total">4/4</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Exam Cram Coach brand: an exam paper marked in red pen. Used by every design page here and the landing page. */
+:root {
+  --paper: #fbf8f1;       /* cream exam paper */
+  --dot: #e6dfcf;
+  --ink: #1d1b18;         /* black ink, matches the mascot */
+  --ink2: #3a3631;
+  --muted: #6f685e;
+  --line: #d9d0bf;
+  --rule: #dbe7f3;        /* ruled lines on the sheet */
+  --margin: #e8838b;      /* the red margin line */
+  --accent: #f06a1d;      /* brand orange */
+  --accent-soft: #ffe3cf;
+  --red: #d7263d;         /* the grader's red pen */
+  --green: #2f8f5b;       /* 🟢 from your materials */
+  --amber: #c98a00;       /* 🟡 AI supplement */
+  --sticky: #ffe58a;
+  --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --math: "Cambria Math", Cambria, Georgia, serif;
+  --hand: "Ink Free", "Segoe Print", cursive;
+  --sans-zh: "Microsoft YaHei UI", "Microsoft YaHei", "DengXian", sans-serif;
+  --display-zh: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --hand-zh: "STKaiti", "KaiTi", "楷体", serif;
+}

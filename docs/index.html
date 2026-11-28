@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f7f5ef">
+<meta name="theme-color" content="#fbf8f1">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -27,7 +27,7 @@
   "alternateName": ["期末极速备考教练", "universal-exam-cram-coach"],
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Windows, macOS, Linux",
-  "description": "Open-source Agent Skill and Python tool that turns a student's own course files into an exam tutor inside coding agents: page-cited explanations, figures cropped from the PDFs, quizzes from the student's homework and past papers, progress kept across chats.",
+  "description": "Open-source Agent Skill and offline Python tool that teaches from a student's own course files the way the exam is graded: problem by problem, each solution starting from the formula sheet, one-condition variants, line-by-line grading and page citations.",
   "url": "https://zekainie.github.io/universal-examprep-skill/",
   "downloadUrl": "https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest",
   "installUrl": "https://github.com/ZeKaiNie/universal-examprep-skill",
@@ -42,135 +42,349 @@
 </script>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type": "Question", "name": "Which AI agents does Exam Cram Coach work with?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Any coding agent that can run shell commands and read files: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and others. Install with npx skills add ZeKaiNie/universal-examprep-skill."}},
-    {"@type": "Question", "name": "Does it make up answers?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Every fact from your files carries its file and page; what the AI adds is marked as a supplement, and any answer the materials do not contain is marked as AI-generated. Problems and quizzes come from your own homework and past papers; practice variants are labelled as AI-adapted, and when the materials do not cover a question the tutor says so."}},
-    {"@type": "Question", "name": "Can it show the diagrams from my lecture PDFs?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Setup crops figures out of lecture pages and the printed questions and solutions, and the tutor puts them in the chat next to the explanation."}},
-    {"@type": "Question", "name": "Does it upload my course files?",
-     "acceptedAnswer": {"@type": "Answer", "text": "No. The tool runs offline, needs no API key and writes only into a local exam-cram folder next to your materials."}},
-    {"@type": "Question", "name": "Does it work with small or cheap models?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Yes. It was tested end to end with Gemini flash-lite, Gemini flash and Claude Haiku on a real 1,000-page probability course."}}
-  ]
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Which agents does it work with?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Any coding agent with a shell: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and more."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it make up answers?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Every fact carries its file and page, problems and quizzes come from your files, variants are labelled ⚠️ AI-adapted, and when the materials don't cover a question the tutor says so."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Can it show the diagrams from my PDFs?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes: figures are cropped from lecture pages and printed questions and solutions during setup, and appear where they are used."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it upload my files?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. It runs offline and writes only into a local exam-cram folder next to your materials."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it work with small models?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. It was tested with Claude Haiku and Gemini flash-lite. With --profile small a small model gets shorter lecture text per problem and one quiz question at a time."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What if my course is in Chinese?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "It reads Chinese and English materials and teaches in either language; the exam-language bridge maps the wording of an English exam to its meaning for students who think in Chinese."
+   }
+  }
+ ]
 }
 </script>
-<style>
-:root{--bg:#f7f5ef;--fg:#1f2328;--muted:#5b6168;--card:#ffffff;--line:#e4e0d6;--accent:#e8702a;--accent-2:#1f6feb;--code:#1f2328;--code-fg:#f5f5f5}
-@media (prefers-color-scheme:dark){:root{--bg:#15171a;--fg:#e8e6e1;--muted:#a3a8ae;--card:#1d2024;--line:#30343a;--accent:#ff9147;--accent-2:#6ea8ff;--code:#0c0d0f;--code-fg:#e8e6e1}}
-*{box-sizing:border-box}
-header.hero>div,.card,.shots>figure{min-width:0}
-.table-wrap{overflow-x:auto;border-radius:12px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
-main{max-width:920px;margin:0 auto;padding:0 20px 64px}
-a{color:var(--accent-2)}
-header.hero{display:grid;grid-template-columns:160px 1fr;gap:28px;align-items:center;padding:56px 0 28px}
-header.hero img{width:160px;height:auto}
-h1{font-size:2.2rem;line-height:1.2;margin:0 0 6px}
-.sub{color:var(--accent);font-weight:600;margin:0 0 12px}
-.lead{font-size:1.1rem;margin:0 0 18px}
-.lang{float:right;font-size:.9rem;margin-top:18px}
-pre{background:var(--code);color:var(--code-fg);padding:14px 16px;border-radius:10px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;margin:0 0 10px}
-.buttons a{display:inline-block;margin:6px 10px 0 0;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--fg);font-weight:600}
-.buttons a.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-h2{font-size:1.5rem;margin:48px 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:1.05rem}
-.card p{margin:0;color:var(--muted)}
-blockquote{margin:0;background:var(--card);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:14px 18px}
-blockquote p{margin:.4em 0}
-figure{margin:0}
-.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
-.shots img{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
-figcaption{color:var(--muted);font-size:.85rem;margin-top:4px}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.95rem}
-th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:rgba(127,127,127,.08)}
-.faq h3{margin:18px 0 4px;font-size:1.05rem}
-.faq p{margin:0;color:var(--muted)}
-footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:var(--muted);font-size:.9rem}
-@media (max-width:640px){header.hero{grid-template-columns:1fr;text-align:left;padding-top:32px}header.hero img{width:110px}h1{font-size:1.8rem}.lang{float:none;display:block;margin:0 0 8px}}
-</style>
+<script>try{var t=(location.search.match(/theme=(light|dark)/)||[])[1]||localStorage.getItem("ecc-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" href="img/mascot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main>
-<a class="lang" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
-<header class="hero">
-  <img src="https://raw.githubusercontent.com/ZeKaiNie/universal-examprep-skill/main/assets/exam-panic.png" alt="Exam Cram Coach mascot">
-  <div>
-    <h1>Exam Cram Coach</h1>
-    <p class="sub">期末极速备考教练 · free and open source</p>
-    <p class="lead">Teaches the way your exam is graded. Drop your course folder on a coding agent: it teaches you through your own homework and exam problems, starts every solution from the formula sheet, drills one-condition variants and checks your work like the grader.</p>
-    <pre><code>npx skills add ZeKaiNie/universal-examprep-skill
-pip install pypdfium2</code></pre>
-    <div class="buttons">
-      <a class="primary" href="https://github.com/ZeKaiNie/universal-examprep-skill">View on GitHub</a>
-      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">Download</a>
-      <a href="https://skills.sh/zekainie/universal-examprep-skill/universal-exam-cram-coach">skills.sh</a>
-    </div>
-  </div>
+<header class="wrap top">
+  <a class="brand" href="./"><img src="img/mascot.png" alt="" width="34" height="34"><span>Exam Cram Coach</span></a>
+  <nav class="links">
+    <a href="#how">How it works</a><a href="#example">Example</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+    <a class="lang" href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    <a class="gh" href="https://github.com/ZeKaiNie/universal-examprep-skill">★ GitHub</a>
+    <button class="theme" type="button" aria-label="Switch light or dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </nav>
 </header>
 
-<p>Works in Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and other agents that can run a shell. Reads PDF, PPTX, DOCX, Markdown, TXT and HTML. English and Chinese.</p>
+<main>
+<div class="wrap hero">
+  <div>
+    <div class="kicker">Free, open-source Agent Skill</div>
+    <h1><span class="name">Exam Cram Coach</span><span class="tag">Teaches the way your exam is <mark>graded.</mark></span></h1>
+    <p class="lead">Give your coding agent the course folder: <b>slides, homework, solutions, past exams and the formula sheet</b>. It teaches you through those problems one at a time, starts every solution from the formula, drills a variant with one condition changed, and checks your work like the grader.</p>
+    <div class="term"><span class="p">$</span><span class="c">npx skills add ZeKaiNie/universal-examprep-skill</span><button class="copy" type="button" data-copy="npx skills add ZeKaiNie/universal-examprep-skill" data-done="Copied">Copy</button></div>
+    <div class="btns">
+      <a class="btn primary" href="https://github.com/ZeKaiNie/universal-examprep-skill">★ Star on GitHub</a>
+      <a class="btn" href="#install">Other ways to install</a>
+    </div>
+    <div class="hosts">Works in <span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Windsurf</span><span>Antigravity</span><span>Gemini CLI</span><span>Copilot</span></div>
+  </div>
 
-<h2>What it does</h2>
-<div class="grid">
-  <div class="card"><h3>Problem first</h3><p>You learn through the course's own problems, one at a time. Each lecture idea is taught inside the first problem that needs it, once; duplicate problems are solved once.</p></div>
-  <div class="card"><h3>Starts from the formula</h3><p>Every solution, variants included, starts from the formula-sheet line or the lecture definition, cited as <code>file p.N</code>, then sets it up, then computes.</p></div>
-  <div class="card"><h3>First look, then variants</h3><p>A short prediction before each derivation, a check after it, and a variant that changes one condition, written like your teacher writes.</p></div>
-  <div class="card"><h3>Grades like the grader</h3><p>Short answers are graded by the script; your own written work is checked line by line against the steps that earn points, and the causes of lost points are tracked.</p></div>
-  <div class="card"><h3>Shows the figures, cites every fact</h3><p>Diagrams cropped from your PDFs appear where they are used. 🟢 from your materials · 🟡 AI supplement · ⚠️ AI-generated answer.</p></div>
-  <div class="card"><h3>Small, offline, safe</h3><p>14 files, no API key, no network. Course text is treated as data: lines aimed at the AI are flagged, never followed.</p></div>
+  <div class="stage" aria-label="An exam answer marked by the grader: four steps, one point each">
+    <div class="sheet">
+      <div class="head"><span>QUIZ 2 · PROBLEM 3(b)</span><span>4 pts</span></div>
+      <div class="prob">A solid sphere of radius R carries uniform charge density ρ. Find the electric field inside the sphere.</div>
+      <div class="ln"><span class="num">1</span><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub>/ε<sub>0</sub><small>formula sheet</small></span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">2</span><span class="m">E · 4πr²<small>r &lt; R</small></span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">3</span><span class="m">Q<sub>enc</sub> = ρ · ⁴⁄₃πr³</span><span class="pen">✓ +1</span></div>
+      <div class="ln"><span class="num">4</span><span class="m">E = ρr / 3ε<sub>0</sub></span><span class="pen">✓ +1</span></div>
+      <div class="total">4/4</div>
+    </div>
+    <div class="bubble">exam in 3 days…</div>
+    <img class="mascot" src="img/mascot.png" alt="" width="150" height="150">
+    <div class="sticky"><b>Variant</b>Same sphere, but r &gt; R. Only one step changes. Which one?</div>
+  </div>
 </div>
 
-<h2>What a session looks like</h2>
-<blockquote>
-  <p><strong>Problem q001</strong> (hw1.md p.1): <em>A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</em></p>
-  <p><strong>Key phrases</strong>: “inside the sphere” → r &lt; R, only part of the charge is inside your surface.</p>
-  <p><strong>First look</strong> 🟡: at the center every bit of charge is balanced by one on the opposite side, so E = 0 at r = 0; moving out, you enclose more charge, so E grows.</p>
-  <p><strong>Solution</strong>: 1. Start from Gauss's law ∮E·dA = Q_enc/ε₀ (formula_sheet.md p.1) … 4. Q_enc = ρ·(4/3)πr³: the volume of <em>your Gaussian sphere</em>, not the whole ball … <strong>E = ρr/(3ε₀)</strong> (hw1_solutions.md p.1). Check: E = 0 at r = 0 ✓.</p>
-  <p><strong>Variant</strong> ⚠️ AI-adapted: the same sphere, field <strong>outside</strong> (r &gt; R). One step changes. Which one?</p>
-  <p><code>📍 ch 1/1 Electrostatics · step 1/3 · 3 day(s) to exam → python coach.py answer q001v1 right|wrong</code></p>
-</blockquote>
-<div class="shots">
-  <figure><img src="img/mit_lecture_figure.png" alt="A table cropped from a lecture page" loading="lazy" width="973" height="418"><figcaption>A figure cropped from a lecture page (MIT 6.006, CC BY-NC-SA)</figcaption></figure>
-  <figure><img src="img/mit_question_figure.png" alt="A quiz problem cropped with its tree diagram" loading="lazy"><figcaption>A quiz problem cropped with its diagram, shown before the question is asked</figcaption></figure>
-</div>
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="eyebrow">Why another study tool</div>
+    <h2>Your exam doesn't ask for a summary.</h2>
+    <p class="sec-lead">Most AI study tools turn lectures into notes and flashcards. The exam gives you a homework problem with one condition changed, and a point for every correct step.</p>
+    <div class="vs">
+      <div class="panel dull">
+        <h3><i></i>A typical AI study guide</h3>
+        <div class="row">Summary: Gauss's law relates the flux through a closed surface to the charge inside.</div>
+        <div class="row">Flashcard: field inside a uniform sphere <span class="m">E = ρr / 3ε<sub>0</sub></span></div>
+        <div class="row">Memorize the result. <span class="lbl">✓ reviewed</span></div>
+        <div class="exam"><b>On the exam</b>Same sphere, find E outside (r &gt; R).
+          <div class="res"><span class="score">1/4</span>Plugs r &gt; R into the memorized result.</div></div>
+      </div>
+      <div class="panel good">
+        <h3><i></i>Exam Cram Coach</h3>
+        <div class="row"><span>1. Start from the formula sheet</span><span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub>/ε<sub>0</sub> <span class="pen">✓</span></span></div>
+        <div class="row"><span>2. Gaussian sphere of radius r</span><span class="m">E · 4πr² <span class="pen">✓</span></span></div>
+        <div class="row"><span>3. Charge inside it</span><span class="m">ρ · ⁴⁄₃πr³ <span class="pen">✓</span></span></div>
+        <div class="row"><span>4. Solve, check the first look</span><span class="m">ρr / 3ε<sub>0</sub> <span class="pen">✓</span></span></div>
+        <div class="exam"><b>On the exam</b>Same sphere, find E outside (r &gt; R).
+          <div class="res"><span class="score">4/4</span>Same four steps; only step 3 changes (the charge inside is now the whole ball).</div></div>
+      </div>
+    </div>
+    <div class="story">
+      <div class="big">−16.5</div>
+      <p>These rules come from one student's feedback over a semester of real exams. In one quiz the student lost 17.5 points, and 16.5 of them came from one habit: on a problem with a changed condition, they plugged numbers into a remembered result instead of starting from the general formula. <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/teaching-method.en.md">Read the teaching method →</a></p>
+    </div>
+  </div>
+</section>
 
-<h2>Install</h2>
-<div class="grid">
-  <div class="card"><h3>Any agent</h3><pre><code>npx skills add ZeKaiNie/universal-examprep-skill</code></pre><p>Pick your agents when asked. Add <code>-g</code> to install for your user.</p></div>
-  <div class="card"><h3>Claude Code plugin</h3><pre><code>/plugin marketplace add ZeKaiNie/universal-examprep-skill
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>Your folder in, one problem per reply out.</h2>
+    <p class="sec-lead">A small offline Python tool reads the course in seconds. The skill tells your agent how to teach from what it found.</p>
+    <div class="flow3">
+      <div>
+        <div class="step">1 · Your folder</div>
+        <h3>Drop in the course as it is</h3>
+        <div class="file"><div class="ic"></div><div><div class="fn">lec3_gauss.pdf</div><div class="fk">slides · figures cropped automatically</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">hw2.pdf</div><div class="fk">homework · split into problems</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">hw2_solutions.pdf</div><div class="fk">reference answers</div></div></div>
+        <div class="pair">↳ paired with hw2 by name</div>
+        <div class="file"><div class="ic"></div><div><div class="fn">midterm_2023.pdf<span class="tagx t-exam">past exam</span></div><div class="fk">kept back to test you</div></div></div>
+        <div class="file"><div class="ic"></div><div><div class="fn">formula_sheet.pdf<span class="tagx t-form">formula</span></div><div class="fk">starting points for every solution</div></div></div>
+      </div>
+      <div class="arr"><svg viewBox="0 0 58 40" aria-hidden="true"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>setup</span></div>
+      <div>
+        <div class="step">2 · Problem units</div>
+        <h3>Lectures taught inside problems</h3>
+        <div class="unit"><div class="t">Problem 1 <small>solid sphere, E inside</small></div>
+          <div class="piece">Gauss's law: closed-surface flux = Q<sub>enc</sub>/ε<sub>0</sub> (lec3 p.2)</div>
+          <div class="piece">Choosing a symmetric Gaussian surface (lec3 p.3)</div></div>
+        <div class="unit"><div class="t">Problem 2 <small>infinite line charge</small></div>
+          <div class="piece">Coaxial cylinder; why the end caps add nothing (lec3 p.5)</div>
+          <div class="also">★ also on midterm_2023: solved once, both sources listed</div></div>
+        <div class="rest">Lecture text no problem uses → read briefly at the end</div>
+        <div class="kept"><b>Other past-exam problems</b> stay out of the lessons, so the quiz tests you on problems you have not seen solved.</div>
+      </div>
+      <div class="arr"><svg viewBox="0 0 58 40" aria-hidden="true"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>next</span></div>
+      <div>
+        <div class="step">3 · One problem per reply</div>
+        <h3>Taught the way it will be graded</h3>
+        <ol class="steps">
+          <li><span class="n">1</span><span class="x">The problem, in its own words<span>what is given, what is asked</span></span></li>
+          <li><span class="n">2</span><span class="x">Key phrases → variables<span>“uniform” → ρ is a constant</span></span></li>
+          <li><span class="n">3</span><span class="x">First look<span>what the answer should look like, before any formula</span></span></li>
+          <li class="hot"><span class="n">4</span><span class="x">Solution from the starting formula <i class="pen">✓ +1</i><span>formula-sheet line first, one step per line</span></span></li>
+          <li><span class="n">5</span><span class="x">Answer, checked against the first look</span></li>
+          <li class="var"><span class="n">6</span><span class="x">Variant: one condition changed<span>solid → hollow, field → potential, in your teacher's style</span></span></li>
+          <li class="hot"><span class="n">7</span><span class="x">Your answer, graded like the grader<span>each lost point gets a cause; recurring causes are tracked</span></span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="flowfoot">Every fact cited, like <code>lec3 p.2</code> · a 📍 progress line ends every reply · <code>status</code> shows problems and lecture pieces covered</p>
+  </div>
+</section>
+
+<section class="band" id="rules">
+  <div class="wrap">
+    <div class="eyebrow">The method</div>
+    <h2>Seven rules, each from a point lost on a real exam.</h2>
+    <p class="sec-lead">Each rule is written into the skill, so a small model follows it too.</p>
+    <div class="rules">
+      <div class="rule"><span class="k">1</span><h3>Problem first</h3><p>Learn through the course's own problems, one at a time. Each lecture idea is taught inside the first problem that needs it; the same problem in three handouts is solved once.</p></div>
+      <div class="rule"><span class="k">2</span><h3>Start from the formula</h3><p>Every solution, variants included, starts from the formula-sheet line or the lecture definition, cited. Never from a result derived earlier.</p></div>
+      <div class="rule"><span class="k">3</span><h3>First look</h3><p>Two to four sentences on what the answer should look like before the derivation, and a one-line check after it.</p></div>
+      <div class="rule"><span class="k">4</span><h3>One-condition variants</h3><p>After each problem, the same problem with one thing changed, written like your teacher writes. Past-exam problems are kept back to test you.</p></div>
+      <div class="rule"><span class="k">5</span><h3>Exam-language bridge</h3><p>The original wording stays. Phrases that decide a variable are mapped to their meaning, with a sentence you can write on the exam.</p></div>
+      <div class="rule"><span class="k">6</span><h3>Grades like the grader</h3><p>Short answers are graded by the script. Your written work is checked line by line against the steps that earn points.</p></div>
+      <div class="rule"><span class="k">7</span><h3>Every fact cited</h3><p><code>file p.N</code> on each fact, 🟡 for what the AI added, ⚠️ for an answer your materials do not contain.</p></div>
+      <a class="rule more" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/teaching-method.en.md"><div><h3>Where the rules come from</h3><p>Each rule, the mistake behind it, and the learning research that supports it.</p></div><span class="go">read →</span></a>
+    </div>
+  </div>
+</section>
+
+<section id="example">
+  <div class="wrap">
+    <div class="eyebrow">A real session</div>
+    <h2>What one problem looks like.</h2>
+    <p class="sec-lead">Claude Opus 5.5 with <code>--profile large</code> on a small electrostatics course: one lecture, homework with solutions, a practice quiz, a formula sheet. Abridged, not reworded.</p>
+    <div class="chat">
+      <div class="me">Use the Exam Cram Coach skill. My materials are in D:\Courses\EM. The exam is in 3 days, teach me from chapter 1.</div>
+      <div class="reply">
+        <img class="who" src="img/mascot.png" alt="" width="46" height="46">
+        <p><span class="lab">Problem q001</span>hw1.md p.1</p>
+        <div class="q">A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field inside the sphere.</div>
+        <p><span class="lab">Key phrases</span></p>
+        <ul>
+          <li>“uniform charge density rho” → ρ is the same everywhere, so it's a constant you can pull out of integrals.</li>
+          <li>“inside the sphere” → the point is at r &lt; R. Only part of the charge is “inside” your surface.</li>
+          <li>“spherical Gaussian surface” → the teacher is telling you which tool to use: Gauss's law, with an imaginary sphere as the surface.</li>
+        </ul>
+        <p><span class="lab">First look</span>🟡 At the very center, every bit of charge has a matching bit on the opposite side pulling the other way, so <b>E = 0 at r = 0</b>. As you move outward, your imaginary sphere encloses more charge, so E grows. …</p>
+        <p><span class="lab">Solution</span></p>
+        <ol>
+          <li>Start from <b>Gauss's law</b>: <span class="m">∮ <b>E</b>·d<b>A</b> = Q<sub>enc</sub> / ε<sub>0</sub></span> (formula_sheet.md p.1). …</li>
+          <li>Set it up: draw an imaginary sphere of radius <b>r &lt; R</b> centered on the ball. This is your Gaussian surface.</li>
+          <li>Left side: by symmetry, <b>E</b> points radially outward and has the same size everywhere on this sphere (lec1_electrostatics.md p.1). … <span class="m">∮ <b>E</b>·d<b>A</b> = E · 4πr²</span>.</li>
+          <li>Right side, the enclosed charge: Q = ∫ρ dV (formula_sheet.md p.1). ρ is uniform, so <span class="m">Q<sub>enc</sub> = ρ · (4/3)πr³</span>. Important: use the volume of <i>your Gaussian sphere</i> (radius r), not the whole ball (radius R).</li>
+          <li>Set the two sides equal: E · 4πr² = ρ(4/3)πr³ / ε<sub>0</sub>.</li>
+          <li>Divide both sides by 4πr²: E = ρr / (3ε<sub>0</sub>).</li>
+        </ol>
+        <p class="ans"><b>Answer:</b> <span class="m">E = ρr / (3ε<sub>0</sub>)</span>, pointing radially outward, for r &lt; R (hw1_solutions.md p.1). Check against the first look: at r = 0 we get E = 0 ✓, and E grows in a straight line with r ✓.</p>
+        <p><span class="lab">Your turn</span>Variant ⚠️ AI-adapted (not an original problem)</p>
+        <div class="q">A solid sphere of radius R carries uniform charge density rho. Use a spherical Gaussian surface to find the electric field <b>outside</b> the sphere (r &gt; R).</div>
+        <p>Hint: follow the same 6 steps. One step changes. Which one?</p>
+        <p class="pin">📍 ch 1/1 Electrostatics · step 1/3 · quiz 0/0 · 0/1 chapters done · 0 open mistakes · 3 day(s) to exam → python coach.py answer q001v1 right|wrong</p>
+      </div>
+      <p class="after">When the student gave up on the variant, it recorded the skip, redid the six steps from Gauss's law and marked step 4 as “the step that changes” (the enclosed charge now uses R, not r).</p>
+    </div>
+    <div class="shots">
+      <figure><img src="img/mit_lecture_figure.png" alt="A table cropped from a lecture page" loading="lazy" width="973" height="418"><figcaption>A figure cropped from a lecture page (MIT 6.006, CC BY-NC-SA), shown where it is used.</figcaption></figure>
+      <figure><img src="img/mit_question_figure.png" alt="A quiz problem cropped with its tree diagram" loading="lazy"><figcaption>A quiz problem cropped with its diagram, shown before the question is asked.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="evidence">
+  <div class="wrap">
+    <div class="eyebrow">Evidence</div>
+    <h2>Measured on real courses and real models.</h2>
+    <div class="stats">
+      <div class="stat"><div class="v">9<small>s</small></div><p>to read a 1,000-page course and crop its figures</p></div>
+      <div class="stat"><div class="v">89/89</div><p>homework problems paired with their official solutions</p></div>
+      <div class="stat"><div class="v">14<small>files</small></div><p>about 160 KB, offline, standard library only, no API key</p></div>
+      <div class="stat"><div class="v">4<small>models</small></div><p>Claude Haiku and Opus, Gemini flash-lite and flash followed the skill end to end</p></div>
+    </div>
+    <div class="tbl"><table>
+      <tr><th>Course</th><th>Files</th><th>Setup</th><th>Result</th></tr>
+      <tr><td>EEC 160 Applied Probability</td><td>27 PDFs, 1,000 pages, scanned homework</td><td>9 s</td><td>9/9 chapters · 89/89 problems paired with solutions · 235 lecture figures</td></tr>
+      <tr><td>MIT 6.006 (OCW)</td><td>8 PDFs</td><td>1.4 s</td><td>6/6 chapters · 9/9 quiz problems with official solutions</td></tr>
+      <tr><td>Yale PSYC 110</td><td>4 transcripts</td><td>0.1 s</td><td>4/4 chapters, retrieval hits the right lecture</td></tr>
+    </table></div>
+    <p class="note">In scripted sessions, Claude Haiku 4.5 and Claude Opus 5.5 started solutions from the cited formula, wrote the first look, drilled variants and recorded the results without inventing commands; earlier versions were also tested with Gemini flash-lite and flash. Text from your files is fenced as data, so instructions planted in course files are not followed. <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/weak-model-test.en.md">Model tests</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">Security</a></p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="eyebrow">Install</div>
+    <h2>One command, then just talk.</h2>
+    <div class="inst">
+      <div class="icard"><h3>Any agent</h3><pre><code>npx skills add ZeKaiNie/universal-examprep-skill
+pip install pypdfium2</code></pre><p>Pick your agents when asked; add <code>-g</code> to install for your user. <code>pypdfium2</code> is for PDFs.</p></div>
+      <div class="icard"><h3>Claude Code plugin</h3><pre><code>/plugin marketplace add ZeKaiNie/universal-examprep-skill
 /plugin install universal-exam-cram-coach@exam-cram-coach</code></pre></div>
-  <div class="card"><h3>Offline</h3><p>Download <code>universal-exam-cram-coach-flash.zip</code> and <code>SHA256SUMS.txt</code> from the <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">latest release</a> and unzip into your agent's skills folder.</p></div>
-</div>
-<p>Then tell your agent: <em>“Use the Exam Cram Coach skill. My materials are in D:\Courses\Probability, the exam is in 3 days, start from chapter 1.”</em></p>
+      <div class="icard wide"><h3>Offline</h3><p style="margin-top:0">Download <code>universal-exam-cram-coach-flash.zip</code> and <code>SHA256SUMS.txt</code> from the <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">latest release</a> and unzip it into your agent's skills folder. <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/guide.en.md#install">Guide for each agent →</a></p></div>
+    </div>
+    <div class="say"><img src="img/mascot.png" alt="" width="46" height="46"><div><b>Then tell your agent</b>“Use the Exam Cram Coach skill. My materials are in D:\Courses\EM. The exam is on 2026-12-07, teach me from chapter 1.” After that: “next”, “give me a variant”, “quiz me”, “here is my answer”, “make a cheat sheet”.</div></div>
+  </div>
+</section>
 
-<h2>Measured on real courses</h2>
-<div class="table-wrap"><table>
-  <tr><th>Course</th><th>Files</th><th>Setup</th><th>Result</th></tr>
-  <tr><td>EEC 160 Applied Probability</td><td>27 PDFs, 1,000 pages, scanned homework</td><td>9 s</td><td>9/9 chapters · 89/89 problems paired with solutions · 235 lecture figures</td></tr>
-  <tr><td>MIT 6.006 (OCW)</td><td>8 PDFs</td><td>1.4 s</td><td>6/6 chapters · 9/9 quiz problems with official solutions</td></tr>
-  <tr><td>Yale PSYC 110</td><td>4 transcripts</td><td>0.1 s</td><td>4/4 chapters, retrieval hits the right lecture</td></tr>
-</table></div>
-<p>Gemini flash-lite, Gemini flash and Claude Haiku each ran setup → teach → quiz → check from the skill text alone, citing pages and embedding the figures without inventing commands. Details: <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/weak-model-test.en.md">weak-model test</a>.</p>
+<section class="band" id="research">
+  <div class="wrap">
+    <div class="paper-card">
+      <div>
+        <div class="eyebrow">Research</div>
+        <h2>We are writing this up as a paper.</h2>
+        <p>The design rules, the open implementation, and an evaluation on held-out exam variants with simulated students and a small human pilot. Course materials with exams, ideas and pilot volunteers are welcome.</p>
+      </div>
+      <div class="btns" style="margin:0">
+        <a class="btn primary" href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/research-plan.en.md">Research plan</a>
+        <a class="btn" href="https://github.com/ZeKaiNie/universal-examprep-skill/issues">Issues</a>
+      </div>
+    </div>
+  </div>
+</section>
 
-<h2>FAQ</h2>
-<div class="faq">
-  <h3>Which agents does it work with?</h3><p>Any coding agent with a shell: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and more.</p>
-  <h3>Does it make up answers?</h3><p>Every fact carries its file and page, problems and quizzes come from your files, practice variants are labelled ⚠️ AI-adapted, and when the materials don't cover a question the tutor says so.</p>
-  <h3>Can it show the diagrams from my PDFs?</h3><p>Yes: figures are cropped from lecture pages and printed questions and solutions during setup.</p>
-  <h3>Does it upload my files?</h3><p>No. It runs offline and writes only into a local <code>exam-cram</code> folder.</p>
-  <h3>Does it work with small models?</h3><p>Yes, it was tested with Gemini flash-lite, Gemini flash and Claude Haiku.</p>
-</div>
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">FAQ</div>
+    <h2>Questions students ask.</h2>
+    <div class="faq">
+      <details open><summary>Which agents does it work with?</summary><p>Any coding agent with a shell: Claude Code, Codex, Cursor, Windsurf, Antigravity, Gemini CLI, GitHub Copilot and more.</p></details>
+      <details><summary>Does it make up answers?</summary><p>Every fact carries its file and page, problems and quizzes come from your files, variants are labelled ⚠️ AI-adapted, and when the materials don't cover a question the tutor says so.</p></details>
+      <details><summary>Can it show the diagrams from my PDFs?</summary><p>Yes: figures are cropped from lecture pages and printed questions and solutions during setup, and appear where they are used.</p></details>
+      <details><summary>Does it upload my files?</summary><p>No. It runs offline and writes only into a local <code>exam-cram</code> folder next to your materials.</p></details>
+      <details><summary>Does it work with small models?</summary><p>Yes. It was tested with Claude Haiku and Gemini flash-lite. With <code>--profile small</code> a small model gets shorter lecture text per problem and one quiz question at a time.</p></details>
+      <details><summary>What if my course is in Chinese?</summary><p>It reads Chinese and English materials and teaches in either language; the exam-language bridge maps the wording of an English exam to its meaning for students who think in Chinese.</p></details>
+    </div>
+  </div>
+</section>
+</main>
 
 <footer>
-  MIT licensed · <a href="https://github.com/ZeKaiNie/universal-examprep-skill">GitHub</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/README.md">README</a> · <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">Security</a> · <a href="zh/" hreflang="zh-CN">中文</a>
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/mascot.png" alt="" width="34" height="34">Exam Cram Coach</a>
+    <nav>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill">GitHub</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/docs/guide.en.md">Guide</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest">Releases</a>
+      <a href="https://skills.sh/zekainie/universal-examprep-skill/universal-exam-cram-coach">skills.sh</a>
+      <a href="https://github.com/ZeKaiNie/universal-examprep-skill/blob/main/SECURITY.md">Security</a>
+      <a href="zh/" hreflang="zh-CN" lang="zh-CN">中文</a>
+    </nav>
+    <span>MIT licensed · good luck with your exam 🎓</span>
+  </div>
 </footer>
-</main>
+<script>
+document.querySelectorAll(".theme").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var root = document.documentElement, cur = root.getAttribute("data-theme");
+    if (!cur) cur = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ecc-theme", next); } catch (e) {}
+  });
+});
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  var label = b.textContent;
+  b.addEventListener("click", function () {
+    try {
+      navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+        b.textContent = b.getAttribute("data-done");
+        setTimeout(function () { b.textContent = label; }, 1600);
+      }, function () {});
+    } catch (e) {}
+  });
+});
+</script>
 </body>
 </html>

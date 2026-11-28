@@ -1,46 +1,52 @@
-# 仓库 About 与标签设置（需要仓库所有者操作）
+# 只有仓库所有者能改的设置
 
-[English](discoverability.en.md) · 中文
+中文 · [English](discoverability.en.md)
 
-GitHub 搜索、Google 和各类 AI 助手找项目时，最先读的是仓库页面右上角的 **About 描述**和 **Topics 标签**。这两项只有仓库所有者能改，目前都是空的，所以无论用中文还是英文搜“期末复习 / exam prep”都很难命中这个仓库。改好只需要两分钟：
+Google 是这个仓库最大的访问来源（最近 14 天 139 位独立访客，比从 GitHub 站内来的还多）。下面五项设置决定了 Google、GitHub 搜索和链接预览里显示什么。只有所有者的账号能改，全部做完大约五分钟。
 
-## 1. About 描述
+## 1. 打开网站（GitHub Pages）
 
-打开仓库首页 → 右上角 About 旁的齿轮 → Description 填入下面这句（中英都放进去，搜索哪种语言都能命中）：
+落地页已经放在 `docs/` 里（英文 `docs/index.html`，中文 `docs/zh/index.html`，带 `sitemap.xml`、搜索标签和结构化数据）。发布方法：
 
-```text
-Exam Cram Coach · AI exam-prep tutor skill for Claude Code / Codex / Cursor / Antigravity: teaches from your lecture PDFs, shows the figures, quizzes from your homework & past papers, cites sources. 期末复习·考前突击·刷题·错题本·小抄的智能体技能
-```
+Settings → Pages → Build and deployment → Source 选 **Deploy from a branch** → Branch 选 **main**，文件夹选 **/docs** → Save。
 
-同一个对话框里的 Website 建议填最新发布页：`https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest`。
+一两分钟后就能在 `https://zekainie.github.io/universal-examprep-skill/` 打开。
 
-用命令行也可以（需要用所有者账号登录 `gh`）：
+## 2. Website 一栏
 
-```bash
-gh repo edit ZeKaiNie/universal-examprep-skill --description "Exam Cram Coach · AI exam-prep tutor skill for Claude Code / Codex / Cursor / Antigravity: teaches from your lecture PDFs, shows the figures, quizzes from your homework & past papers, cites sources. 期末复习·考前突击·刷题·错题本·小抄的智能体技能" --homepage "https://github.com/ZeKaiNie/universal-examprep-skill/releases/latest"
-```
+仓库首页 → About 旁边的齿轮 → Website 填 `https://zekainie.github.io/universal-examprep-skill/`（现在填的是发布页）。
 
-## 2. Topics 标签
+## 3. About 简介
 
-同一个 About 对话框的 Topics 栏，逐个输入下面 20 个（GitHub 只允许小写英文、数字和连字符，所以中文关键词放在描述里）：
+现在的简介写的还是 v5 的功能。建议换成下面这段（中英都有，两种语言搜索都能命中）：
 
 ```text
-exam-prep, exam, study-tool, ai-tutor, education, students, quiz, cheat-sheet, study-guide, flashcards,
-agent-skill, claude-code, codex, cursor, antigravity, gemini-cli, llm, pdf, python, mit-license
+Exam Cram Coach · teaches the way your exam is graded. Agent Skill for Claude Code, Codex, Cursor, Antigravity: tutors from your own slides, homework, past exams & formula sheet, problem by problem, every solution from the formula, one-condition variants, page citations. 期末复习·考前突击·以题目为核心·变形题·错题本
 ```
 
-命令行一次加完：
+## 4. Topics 标签
+
+20 个标签位已经用满。换两处，更贴近大家实际搜索的词：
+
+- `agent-skill`（7.6k 个仓库）→ `agent-skills`（49k 个）
+- `cram`（48 个）和 `anti-hallucination`（216 个）→ `claude-code-plugin` 和 `claude-skills`
+
+`exam-prep`、`study-tool`、`ai-tutor` 保留：按星数，这个仓库在这几个标签下已经排在前面。
+
+## 5. 社交预览图
+
+`assets/social-preview.png`（1280×640）是别人分享链接时显示的封面图。Settings → General → Social preview → Edit → Upload an image。
+
+## 用命令行
+
+第 2 到 4 项一条命令就能做完（需要用所有者账号登录 `gh`）：
 
 ```bash
 gh repo edit ZeKaiNie/universal-examprep-skill \
-  --add-topic exam-prep --add-topic exam --add-topic study-tool --add-topic ai-tutor --add-topic education \
-  --add-topic students --add-topic quiz --add-topic cheat-sheet --add-topic study-guide --add-topic flashcards \
-  --add-topic agent-skill --add-topic claude-code --add-topic codex --add-topic cursor --add-topic antigravity \
-  --add-topic gemini-cli --add-topic llm --add-topic pdf --add-topic python --add-topic mit-license
+  --homepage "https://zekainie.github.io/universal-examprep-skill/" \
+  --description "Exam Cram Coach · teaches the way your exam is graded. Agent Skill for Claude Code, Codex, Cursor, Antigravity: tutors from your own slides, homework, past exams & formula sheet, problem by problem, every solution from the formula, one-condition variants, page citations. 期末复习·考前突击·以题目为核心·变形题·错题本" \
+  --remove-topic agent-skill --add-topic agent-skills \
+  --remove-topic cram --remove-topic anti-hallucination --add-topic claude-code-plugin --add-topic claude-skills
 ```
 
-## 3. 社交预览图（可选，一分钟）
-
-分享到微信、X、Reddit 时显示的封面图已经做好，在 `assets/social-preview.png`（1280×640）。上传路径：Settings → General → Social preview → Upload an image。
-
-改完这三项，其他与搜索有关的内容（README 关键词、技能描述、llms.txt）仓库里已经包含，不需要再做别的。
+第 1 项也可以用 `gh api -X POST repos/ZeKaiNie/universal-examprep-skill/pages -f "source[branch]=main" -f "source[path]=/docs"`。第 5 项没有接口，只能在网页上传。

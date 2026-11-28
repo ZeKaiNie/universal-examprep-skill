@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Exam Cram Coach · how it works</title>
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { margin: 0; width: 1280px; height: 572px; overflow: hidden; }
+  body { background: var(--paper); font-family: var(--sans); color: var(--ink); position: relative; }
+  .grain { position: absolute; inset: 0; background-image: radial-gradient(var(--dot) 1px, transparent 1.2px); background-size: 22px 22px; opacity: .5; }
+  .col { position: absolute; top: 40px; bottom: 34px; }
+  .c1 { left: 36px; width: 290px; } .c2 { left: 394px; width: 398px; } .c3 { left: 862px; width: 386px; }
+  .step { font: 700 12.5px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  h2 { margin: 6px 0 18px; font: 800 25px/1.15 var(--display); letter-spacing: -.01em; }
+  .file { display: flex; align-items: center; gap: 12px; background: #fff; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; box-shadow: 0 3px 8px rgba(60,40,10,.05); }
+  .ic { width: 30px; height: 36px; border-radius: 4px; position: relative; flex: none; background: #f1ece2; border: 1.5px solid #cfc5b2; }
+  .ic:after { content: ""; position: absolute; right: -1.5px; top: -1.5px; border: 7px solid var(--paper); border-left-color: #cfc5b2; border-bottom-color: #cfc5b2; }
+  .ic.pdf { background: #fde8e4; border-color: #e7a99c; } .ic.pdf:after { border-left-color: #e7a99c; border-bottom-color: #e7a99c; }
+  .fn { font: 600 14px var(--mono, Consolas); color: var(--ink); }
+  .fk { font: 12.5px var(--sans); color: var(--muted); margin-top: 1px; }
+  .pair { margin: -4px 0 10px 44px; font: 12.5px var(--sans); color: var(--green); }
+  .tagx { display: inline-block; font: 700 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .t-exam { background: #fde2d6; color: #b4400c; } .t-form { background: #e3eefb; color: #2b5f9e; }
+
+  .unit { background: #fff; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px 12px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(60,40,10,.06); }
+  .unit .t { font: 700 15px var(--sans); }
+  .unit .t small { font: 12.5px var(--sans); color: var(--muted); margin-left: 6px; }
+  .piece { margin-top: 8px; position: relative; padding-left: 28px; font: 13px/1.4 var(--sans); color: var(--ink2); }
+  .piece:before { content: "§"; position: absolute; left: 0; top: -1px; width: 20px; height: 20px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font: 700 13px/20px var(--sans); text-align: center; }
+  .also { margin-top: 8px; font: 12.5px var(--sans); color: #b4400c; }
+  .rest { border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 14px; font: 13px/1.4 var(--sans); color: var(--muted); margin-bottom: 12px; }
+  .kept { position: relative; background: #fff7f1; border: 1.5px solid #f2c9ad; border-radius: 12px; padding: 10px 14px; font: 13px/1.4 var(--sans); color: #8a4a20; }
+  .kept b { color: #b4400c; }
+
+  .flow { position: relative; }
+  .s { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 7px 0 7px; }
+  .s .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 13px/26px var(--sans); text-align: center; z-index: 1; }
+  .s .x { font: 600 15px/1.3 var(--sans); padding-top: 3px; }
+  .s .x span { display: block; font: 400 13px/1.35 var(--sans); color: var(--muted); margin-top: 2px; }
+  .flow:before { content: ""; position: absolute; left: 12.5px; top: 18px; bottom: 18px; width: 1.5px; background: var(--line); }
+  .s.hot .n { background: var(--red); }
+  .pen { font: 19px var(--hand); color: var(--red); margin-left: 6px; }
+  .s.var .n { background: #d9a400; }
+  .foot { position: absolute; left: 40px; right: 40px; bottom: 20px; font: 13px var(--sans); color: var(--muted); text-align: center; }
+  .foot code { font: 600 12.5px Consolas, monospace; color: var(--ink2); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+
+  .arrow { position: absolute; top: 280px; width: 64px; height: 60px; }
+  .a1 { left: 328px; } .a2 { left: 796px; }
+  .arrow svg { width: 58px; height: 40px; }
+  .arrow div { font: 12px var(--hand); color: var(--muted); text-align: center; margin-top: -2px; }
+
+  body.zh h2 { font: 800 24px/1.2 var(--display-zh); letter-spacing: .02em; }
+  body.zh .step { letter-spacing: .1em; font-family: var(--sans-zh); }
+  body.zh .fk, body.zh .pair, body.zh .unit .t, body.zh .piece, body.zh .also, body.zh .rest, body.zh .kept, body.zh .s .x, body.zh .foot { font-family: var(--sans-zh); }
+  body.zh .pen { font-family: var(--hand-zh); }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<div class="col c1">
+  <div class="step" data-en="1 · Your folder" data-zh="1 · 你的资料文件夹"></div>
+  <h2 data-en="Drop in the course as it is" data-zh="资料原样放进来"></h2>
+  <div class="file"><div class="ic pdf"></div><div><div class="fn">lec3_gauss.pdf</div><div class="fk" data-en="slides · figures cropped automatically" data-zh="课件 · 自动裁出配图"></div></div></div>
+  <div class="file"><div class="ic pdf"></div><div><div class="fn">hw2.pdf</div><div class="fk" data-en="homework · split into problems" data-zh="作业 · 按题号找出每道题"></div></div></div>
+  <div class="file"><div class="ic pdf"></div><div><div class="fn">hw2_solutions.pdf</div><div class="fk" data-en="reference answers" data-zh="参考答案"></div></div></div>
+  <div class="pair" data-en="↳ paired with hw2 by name" data-zh="↳ 按文件名和 hw2 自动配对"></div>
+  <div class="file"><div class="ic pdf"></div><div><div class="fn">midterm_2023.pdf<span class="tagx t-exam" data-en="past exam" data-zh="往年卷"></span></div><div class="fk" data-en="kept back to test you" data-zh="留着考你"></div></div></div>
+  <div class="file"><div class="ic pdf"></div><div><div class="fn">formula_sheet.pdf<span class="tagx t-form" data-en="formula" data-zh="公式表"></span></div><div class="fk" data-en="starting points for every solution" data-zh="每道解答的起点"></div></div></div>
+</div>
+
+<div class="arrow a1"><svg viewBox="0 0 58 40"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="#6f685e" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="#6f685e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-en="setup" data-zh="setup"></div></div>
+
+<div class="col c2">
+  <div class="step" data-en="2 · Problem units" data-zh="2 · 讲题单元"></div>
+  <h2 data-en="Lectures taught inside problems" data-zh="讲义挂到第一道用到它的题上"></h2>
+  <div class="unit"><div class="t" data-en="Problem 1 <small>solid sphere, E inside</small>" data-zh="题 1 <small>实心球，求球内电场</small>"></div>
+    <div class="piece" data-en="Gauss's law: closed-surface flux = Q<sub>enc</sub>/ε<sub>0</sub>  (lec3 p.2)" data-zh="高斯定律：闭合曲面的通量 = Q<sub>enc</sub>/ε<sub>0</sub>（lec3 p.2）"></div>
+    <div class="piece" data-en="Choosing a symmetric Gaussian surface  (lec3 p.3)" data-zh="怎样选对称的高斯面（lec3 p.3）"></div></div>
+  <div class="unit"><div class="t" data-en="Problem 2 <small>infinite line charge</small>" data-zh="题 2 <small>无限长线电荷</small>"></div>
+    <div class="piece" data-en="Coaxial cylinder; why the end caps add nothing  (lec3 p.5)" data-zh="同轴圆柱面；为什么两端的通量为零（lec3 p.5）"></div>
+    <div class="also" data-en="★ also on midterm_2023: solved once, both sources listed" data-zh="★ 往年期中卷也考过：只讲一遍，两处出处都列出"></div></div>
+  <div class="rest" data-en="Lecture text no problem uses → read briefly at the end" data-zh="没有题目用到的讲义 → 放在最后简短读一遍"></div>
+  <div class="kept" data-en="<b>Other past-exam problems</b> stay out of the lessons, so the quiz tests you on problems you have not seen solved." data-zh="<b>其余往年卷的题</b>不放进讲解，测验时用你没见过解法的题来考你。"></div>
+</div>
+
+<div class="arrow a2"><svg viewBox="0 0 58 40"><path d="M4 22 C 18 10, 36 30, 50 18" stroke="#6f685e" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M42 13 L 51 18 L 44 26" stroke="#6f685e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div data-en="next" data-zh="next"></div></div>
+
+<div class="col c3">
+  <div class="step" data-en="3 · One problem per reply" data-zh="3 · 每次回复讲一道题"></div>
+  <h2 data-en="Taught the way it will be graded" data-zh="怎么给分，就怎么讲"></h2>
+  <div class="flow">
+    <div class="s"><div class="n">1</div><div class="x" data-en="The problem, in its own words<span>what is given, what is asked</span>" data-zh="题目原文<span>给了什么，要求什么</span>"></div></div>
+    <div class="s"><div class="n">2</div><div class="x" data-en="Key phrases → variables<span>“uniform” → ρ is a constant</span>" data-zh="关键词 → 变量<span>“uniform” → ρ 是常数</span>"></div></div>
+    <div class="s"><div class="n">3</div><div class="x" data-en="First look<span>what the answer should look like, before any formula</span>" data-zh="第一眼<span>动笔之前，先说答案大概长什么样</span>"></div></div>
+    <div class="s hot"><div class="n">4</div><div class="x" data-en="Solution from the starting formula <i class='pen'>✓ +1 ✓ +1</i><span>formula-sheet line first, one step per line</span>" data-zh="从初始公式写起 <i class='pen'>✓ +1 ✓ +1</i><span>第一行是公式表上的公式，一步一行</span>"></div></div>
+    <div class="s"><div class="n">5</div><div class="x" data-en="Answer, checked against the first look" data-zh="答案，并对照第一眼检查"></div></div>
+    <div class="s var"><div class="n">6</div><div class="x" data-en="Variant: one condition changed<span>solid → hollow, field → potential … in your teacher's style</span>" data-zh="变形题：只改一个条件<span>实心 → 空心、求电场 → 求电势……照老师的出题风格</span>"></div></div>
+    <div class="s hot"><div class="n">7</div><div class="x" data-en="Your answer, graded like the grader<span>each lost point gets a cause; recurring causes are tracked</span>" data-zh="像阅卷老师一样判你的答案<span>每处丢分记下原因，常犯的错会被统计</span>"></div></div>
+  </div>
+</div>
+
+<div class="foot" data-en="Every fact cited, like <code>lec3 p.2</code> · a <code>📍</code> progress line ends every reply · <code>status</code> shows problems and lecture pieces covered" data-zh="每句话标出处，如 <code>lec3 p.2</code> · 每次回复末尾一行 <code>📍</code> 进度 · <code>status</code> 显示讲过多少道题、多少段讲义"></div>
+
+<script>
+  var lang = (location.search.match(/lang=(\w+)/) || [0, "en"])[1];
+  document.body.className = lang;
+  document.querySelectorAll("[data-en]").forEach(function (el) { el.innerHTML = el.getAttribute("data-" + lang) || el.getAttribute("data-en"); });
+</script>
+</body>
+</html>
