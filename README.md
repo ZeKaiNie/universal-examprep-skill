@@ -4,6 +4,10 @@
 
 # Exam Cram Coach
 
+[![Try Exam Cram Coach on Socialistic](https://socialistic.ai/api/embed/universal-exam-cram-coach-279a3b?lang=en)](https://socialistic.ai/en/skill/universal-exam-cram-coach-279a3b?utm_source=github&utm_medium=readme&utm_campaign=december-final-exam-prep-students&utm_content=badge)
+
+[Try Exam Cram Coach in your browser](https://socialistic.ai/en/skill/universal-exam-cram-coach-279a3b?utm_source=github&utm_medium=readme&utm_campaign=december-final-exam-prep-students&utm_content=hyperlink)
+
 An open-source tutoring skill for Claude Code, Codex, Cursor, Windsurf, Antigravity and Gemini CLI. Give it your slides, homework, solutions, past exams and formula sheet; it teaches you through those problems, one at a time.
 
 English · [中文](README.zh.md)
