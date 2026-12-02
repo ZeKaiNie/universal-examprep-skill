@@ -16,6 +16,12 @@ class TokenizeTest(unittest.TestCase):
     def test_mixed(self):
         self.assertEqual(tokenize("BM25 检索"), ["bm25", "检索"])
 
+    def test_arabic_vocalized_and_numerals(self):
+        self.assertEqual(
+            tokenize("تَعَلُّمُ البَرْمَجَةِ بلغة بايثون في ٣٠ يوماً"),
+            ["تعلم", "برمجة", "بلغة", "بايثون", "30", "يوما"],
+        )
+
 
 class HelpersTest(unittest.TestCase):
     def test_clean_ligatures_and_whitespace(self):

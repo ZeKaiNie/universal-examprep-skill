@@ -4,8 +4,17 @@ import re
 import unicodedata
 
 CJK = "぀-ヿ㐀-䶿一-鿿"
-_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'+#\-]*|[%s]+" % CJK)
+ARABIC = "\u0621-\u064A\u0660-\u0669\u0671-\u06D3\u06F0-\u06F9"
+_AR_DIACRITICS = re.compile(r"[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]")
+_AR_NORM_MAP = str.maketrans({
+    "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ؤ": "و", "ئ": "ي",
+    "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
+    "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
+})
+_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'+#\-]*|[%s]+|[%s]+" % (CJK, ARABIC))
 _CJK_RE = re.compile("[%s]" % CJK)
+_AR_RE = re.compile("[%s]" % ARABIC)
+_AR_STOP = frozenset("في من على إلى الى عن مع هذا هذه ذلك تلك التي الذي أن إن كان أو ثم لا ما هو هي".split())
 _STOP = frozenset(
     "a an the is are was were be been being am do does did have has had will would shall should "
     "can could may might must of in on at by for with about between into through to from up down "
@@ -44,15 +53,27 @@ def is_mostly_cjk(text, sample=4000):
     return cjk * 2 > latin  # one CJK character carries about as much as two Latin letters
 
 
+def normalize_arabic_token(tok):
+    tok = _AR_DIACRITICS.sub("", unicodedata.normalize("NFC", tok)).translate(_AR_NORM_MAP)
+    if tok.startswith("ال") and len(tok) > 4:
+        tok = tok[2:]
+    return tok
+
+
 def tokenize(text):
-    """ASCII words lowercased plus CJK character bigrams (unigram for a lone CJK char)."""
+    """ASCII words lowercased, Arabic normalized stems, plus CJK character bigrams."""
     out = []
-    for tok in _TOKEN_RE.findall(text.lower()):
+    norm_text = _AR_DIACRITICS.sub("", unicodedata.normalize("NFC", text)).translate(_AR_NORM_MAP).lower()
+    for tok in _TOKEN_RE.findall(norm_text):
         if _CJK_RE.match(tok):
             if len(tok) == 1:
                 out.append(tok)
             else:
                 out.extend(tok[i:i + 2] for i in range(len(tok) - 1))
+        elif _AR_RE.match(tok):
+            if tok in _AR_STOP:
+                continue
+            out.append(normalize_arabic_token(tok))
         else:
             if tok in _STOP:
                 continue
@@ -72,8 +93,8 @@ def pack(text, target, hard_max=None):
     pieces, cur = [], ""
     for para in split_paragraphs(text):
         if len(para) > hard_max:
-            # very long paragraph: cut on lines / sentences
-            for line in re.split(r"(?<=[.!?。！？])\s+|\n", para):
+            # very long paragraph: cut on lines / sentences (including Arabic ؟)
+            for line in re.split(r"(?<=[.!?؟。！？])\s+|\n", para):
                 if not line:
                     continue
                 if cur and len(cur) + len(line) + 1 > target:
@@ -116,4 +137,9 @@ def chinese_numeral(s):
 
 
 def display_width(s):
-    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in s)
+    w = 0
+    for ch in s:
+        if unicodedata.combining(ch) or unicodedata.category(ch) in ("Mn", "Me", "Cf"):
+            continue
+        w += 2 if unicodedata.east_asian_width(ch) in "WF" else 1
+    return w
