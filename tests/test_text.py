@@ -16,6 +16,9 @@ class TokenizeTest(unittest.TestCase):
     def test_mixed(self):
         self.assertEqual(tokenize("BM25 检索"), ["bm25", "检索"])
 
+    def test_normalized_arabic_stopwords_do_not_become_search_terms(self):
+        self.assertEqual(tokenize("على إِلَى الى أن إن أو خوارزمية"), ["خوارزمية"])
+
     def test_arabic_vocalized_and_numerals(self):
         self.assertEqual(
             tokenize("تَعَلُّمُ البَرْمَجَةِ بلغة بايثون في ٣٠ يوماً"),

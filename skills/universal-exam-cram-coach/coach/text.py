@@ -14,7 +14,10 @@ _AR_NORM_MAP = str.maketrans({
 _TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9'+#\-]*|[%s]+|[%s]+" % (CJK, ARABIC))
 _CJK_RE = re.compile("[%s]" % CJK)
 _AR_RE = re.compile("[%s]" % ARABIC)
-_AR_STOP = frozenset("في من على إلى الى عن مع هذا هذه ذلك تلك التي الذي أن إن كان أو ثم لا ما هو هي".split())
+_AR_STOP = frozenset(
+    word.translate(_AR_NORM_MAP)
+    for word in "في من على إلى عن مع هذا هذه ذلك تلك التي الذي أن إن كان أو ثم لا ما هو هي".split()
+)
 _STOP = frozenset(
     "a an the is are was were be been being am do does did have has had will would shall should "
     "can could may might must of in on at by for with about between into through to from up down "
