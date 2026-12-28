@@ -93,6 +93,12 @@ Use the Exam Cram Coach skill. My materials are in D:\Courses\EM. The exam is on
 
 Then just talk: “next”, “give me a variant”, “quiz me”, “here is my answer”, “what should I do today?”, “make a cheat sheet”. Every reply ends with a 📍 line that keeps your place, even in a new chat days later.
 
+**Try the included sample in Codex.** After installing the skill, open a local clone of this repository in Codex. Try this with the [sample course](samples/zh-data-structures/):
+
+```text
+Use the Exam Cram Coach skill with samples/zh-data-structures/. Give me one homework problem about stacks or queues, cite the source file, and wait for my answer before explaining the solution.
+```
+
 ## Evidence
 
 - **Real models follow it.** In scripted sessions on the bundled courses, Claude Haiku 4.5 and Claude Opus 5.5 started solutions from the cited formula, wrote the first look, drilled one-condition variants and recorded the results, without inventing commands. Each picked the profile that fits its size (`small` / `large`). Earlier versions were also tested with Gemini flash-lite and flash. Details: [model tests](docs/weak-model-test.en.md).

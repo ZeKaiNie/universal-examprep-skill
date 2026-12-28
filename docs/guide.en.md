@@ -46,7 +46,7 @@ Install the Exam Cram Coach skill for this agent: run `npx skills add ZeKaiNie/u
 | Agent | User-level skills folder |
 |---|---|
 | Claude Code | `~/.claude/skills/` |
-| Codex | `~/.codex/skills/` |
+| Codex | `~/.agents/skills/` |
 | Cursor | `~/.cursor/skills/` |
 | Windsurf | `~/.codeium/windsurf/skills/` |
 | Antigravity | `~/.gemini/antigravity/skills/` |

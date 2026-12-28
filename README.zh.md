@@ -93,6 +93,12 @@ Claude Opus 5.5 的一次真实对话（`--profile large`，一门很小的静�
 
 之后正常聊天就行：“继续”“出道变形题”“考考我”“这是我的答案”“今天学什么”“做小抄”。每次回复末尾都有一行 📍 进度，过几天开新对话也能接着讲。
 
+**在 Codex 里试一道题。** 安装技能后，用 Codex 打开克隆到本地的仓库，再用[数据结构样例](samples/zh-data-structures/)试试：
+
+```text
+用 Exam Cram Coach 技能，资料在 samples/zh-data-structures/。先从作业里出一道栈或队列的题，注明来源文件，等我作答后再讲解。
+```
+
 ## 实测
 
 - **模型真的照做。** 在内置课程上跑固定剧本：Claude Haiku 4.5 和 Claude Opus 5.5 都从注明出处的公式写起、写了第一眼、做了改一个条件的变形题并记录结果，没有编造命令，还各自选了适合自己的配置（`small` / `large`）。更早的版本还测过 Gemini flash-lite 和 flash。详见[模型实测](docs/weak-model-test.md)。
