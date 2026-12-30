@@ -102,6 +102,7 @@ Claude Opus 5.5 的一次真实对话（`--profile large`，一门很小的静�
 ## 实测
 
 - **模型真的照做。** 在内置课程上跑固定剧本：Claude Haiku 4.5 和 Claude Opus 5.5 都从注明出处的公式写起、写了第一眼、做了改一个条件的变形题并记录结果，没有编造命令，还各自选了适合自己的配置（`small` / `large`）。更早的版本还测过 Gemini flash-lite 和 flash。详见[模型实测](docs/weak-model-test.md)。
+- **Codex 桌面端（GPT-6.2 Sol）。** 用内置《数据结构》样例出了一道栈的题，标注出处 `作业2_栈和队列.txt` 第 1 页。收到模拟作答 A 后才判错，随后确认该题已记入错题本。
 - **小而安全。** 装进智能体的只有 14 个文件、约 160 KB，纯 Python 标准库离线运行，不启动其他程序，不要 API Key。从你文件里读出的文字都框起来当数据，课件里藏的指令不会被执行。通过了 skills.sh 的三项安全审计（Snyk、Socket、Gen Agent Trust Hub），见 [SECURITY.md](SECURITY.md)。
 - **快。** 一千页的课程 `setup` 约 9 秒，PDF 里的图自动裁好。
 - **有测试。** 约 85 个单元测试，在 Windows 和 Linux、Python 3.8 和 3.12 上跑。

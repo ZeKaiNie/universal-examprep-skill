@@ -102,6 +102,7 @@ Use the Exam Cram Coach skill with samples/zh-data-structures/. Give me one home
 ## Evidence
 
 - **Real models follow it.** In scripted sessions on the bundled courses, Claude Haiku 4.5 and Claude Opus 5.5 started solutions from the cited formula, wrote the first look, drilled one-condition variants and recorded the results, without inventing commands. Each picked the profile that fits its size (`small` / `large`). Earlier versions were also tested with Gemini flash-lite and flash. Details: [model tests](docs/weak-model-test.en.md).
+- **Codex desktop (GPT-6.2 Sol).** On the bundled data structures sample, it asked a stack question and cited `作业2_栈和队列.txt` (p. 1). It waited for a simulated reply of A, marked it incorrect, and recorded the question in the mistake log.
 - **Small and safe.** The installed skill is 14 files, about 160 KB. It runs offline with the Python standard library, starts no other programs and needs no API key. Text from your files is fenced as data, so instructions planted in course files are not followed. It passes the skills.sh security audits (Snyk, Socket, Gen Agent Trust Hub). See [SECURITY.md](SECURITY.md).
 - **Fast.** `setup` reads a 1,000-page course in about 9 seconds and crops the figures from the PDFs.
 - **Tested.** About 85 unit tests on Windows and Linux with Python 3.8 and 3.12.
